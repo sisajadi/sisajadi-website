@@ -1,7 +1,9 @@
 import { useState } from "react";
+import logoIcon from "../../assets/logo-icon.png";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { LogOut, Menu, User, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
 import Button from "../common/Button";
 
 const navLinks = [
@@ -15,6 +17,8 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const { cartItems } = useCart();
+  const cartCount = cartItems.length;
 
   const handleLogout = () => {
     logout();
@@ -31,16 +35,21 @@ export default function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link to="/" className="flex items-center gap-2">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-forest text-sm font-bold text-white">
-            SJ
-          </span>
+          <img src={logoIcon} alt="Logo SisaJadi" className="h-10 w-auto" />
           <span className="text-xl font-bold text-forest">SisaJadi</span>
         </Link>
 
         <nav className="hidden items-center gap-6 md:flex">
           {navLinks.map((item) => (
             <NavLink key={item.to} to={item.to} className={linkClass} end={item.to === "/"}>
-              {item.label}
+              <span className="relative inline-flex items-center">
+                {item.label}
+                {item.to === "/cart" && cartCount > 0 && (
+                  <span className="ml-1.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-orange px-1.5 text-[11px] font-bold text-white">
+                    {cartCount}
+                  </span>
+                )}
+              </span>
             </NavLink>
           ))}
         </nav>
