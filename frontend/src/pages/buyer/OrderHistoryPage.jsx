@@ -7,32 +7,14 @@ import {
   Package,
   Store,
   Leaf,
-  Truck,
-  Clock,
-  CheckCircle2,
-  PackageCheck,
-  Sparkles,
   ArrowRight,
   ShoppingBag,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
-
-const formatRupiah = (angka) => {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-  }).format(angka || 0);
-};
-
-const formatTanggal = (isoString) => {
-  if (!isoString) return '-';
-  return new Date(isoString).toLocaleDateString('id-ID', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
-};
+import Modal from '../../components/common/Modal';
+import Button from '../../components/common/Button';
+import { formatDate, formatRupiah, formatUnit } from '../../utils/formatters';
+import { ORDER_STATUS_CONFIG, getStatusLabel } from '../../utils/orderStatus';
 
 const STATUS_TABS = [
   { key: 'all', label: 'Semua' },
@@ -42,38 +24,18 @@ const STATUS_TABS = [
   { key: 'completed', label: 'Selesai' },
 ];
 
-const STATUS_CONFIG = {
-  pending_payment: {
-    label: 'Menunggu Pembayaran',
-    badgeClass: 'bg-[#D96B27]/10 text-[#D96B27] border-[#D96B27]/20',
-    icon: Clock,
-  },
-  confirmed: {
-    label: 'Pembayaran Dikonfirmasi',
-    badgeClass: 'bg-[#1A5235]/10 text-[#1A5235] border-[#1A5235]/20',
-    icon: CheckCircle2,
-  },
-  preparing: {
-    label: 'Disiapkan Mitra',
-    badgeClass: 'bg-[#1A5235]/10 text-[#1A5235] border-[#1A5235]/20',
-    icon: PackageCheck,
-  },
-  shipped: {
-    label: 'Dikirim / Siap Diambil',
-    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
-    icon: Truck,
-  },
-  completed: {
-    label: 'Selesai',
-    badgeClass: 'bg-[#EAF4EE] text-[#1A5235] border-[#1A5235]/25',
-    icon: Sparkles,
-  },
+const matchesTab = (order, tab) => {
+  if (tab === 'all') return true;
+  if (tab === 'processing')
+    return order.status === 'confirmed' || order.status === 'preparing';
+  return order.status === tab;
 };
 
 export default function OrderHistoryPage() {
   const { orders, confirmOrderReceived } = useCart();
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [confirmOrderId, setConfirmOrderId] = useState(null);
 
   // Hitung total limbah terselamatkan dari pesanan yang sudah dibayar / selesai
   const totalSavedWeight = useMemo(() => {
@@ -85,14 +47,7 @@ export default function OrderHistoryPage() {
   // Filter daftar pesanan berdasarkan tab status dan pencarian
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
-      const matchesTab =
-        activeTab === 'all'
-          ? true
-          : activeTab === 'processing'
-          ? order.status === 'confirmed' || order.status === 'preparing'
-          : order.status === activeTab;
-
-      if (!matchesTab) return false;
+      if (!matchesTab(order, activeTab)) return false;
 
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase();
@@ -100,7 +55,7 @@ export default function OrderHistoryPage() {
       const matchItem = order.items?.some(
         (item) =>
           item.nama_bahan.toLowerCase().includes(q) ||
-          item.seller_name.toLowerCase().includes(q)
+          item.seller_name.toLowerCase().includes(q),
       );
 
       return matchId || matchItem;
@@ -108,13 +63,13 @@ export default function OrderHistoryPage() {
   }, [orders, activeTab, searchQuery]);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] py-6 px-4 sm:px-6 lg:px-8 font-['Plus_Jakarta_Sans',sans-serif]">
+    <div>
       <div className="mx-auto max-w-5xl space-y-6">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-sm text-slate-500">
           <Link
             to="/"
-            className="hover:text-[#1A5235] transition-colors flex items-center"
+            className="hover:text-forest transition-colors flex items-center"
           >
             <Home className="h-4 w-4" />
           </Link>
@@ -129,20 +84,21 @@ export default function OrderHistoryPage() {
               Daftar Pesanan Saya
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Pantau status pengiriman bahan sisa dan catatan kontribusi lingkunganmu.
+              Pantau status pengiriman bahan sisa dan catatan kontribusi
+              lingkunganmu.
             </p>
           </div>
 
-          <div className="rounded-xl bg-[#EAF4EE] border border-[#1A5235]/15 px-4 py-3 flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-[#1A5235] text-white flex items-center justify-center flex-shrink-0">
+          <div className="rounded-xl bg-[#EAF4EE] border border-forest/15 px-4 py-3 flex items-center gap-3">
+            <div className="h-10 w-10 rounded-full bg-forest text-white flex items-center justify-center flex-shrink-0">
               <Leaf className="h-5 w-5" />
             </div>
             <div>
-              <span className="block text-[11px] font-semibold text-[#1A5235]/80 uppercase tracking-wide">
+              <span className="block text-[11px] font-semibold text-forest/80 uppercase tracking-wide">
                 Total Eco-Impact
               </span>
-              <span className="text-base font-extrabold text-[#1A5235]">
-                {totalSavedWeight} kg Limbah Terselamatkan
+              <span className="text-base font-extrabold text-forest">
+                {formatUnit(totalSavedWeight, 'kg')} Limbah Terselamatkan
               </span>
             </div>
           </div>
@@ -155,6 +111,9 @@ export default function OrderHistoryPage() {
             <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
               {STATUS_TABS.map((tab) => {
                 const isActive = activeTab === tab.key;
+                const count = orders.filter((o) =>
+                  matchesTab(o, tab.key),
+                ).length;
                 return (
                   <button
                     key={tab.key}
@@ -162,11 +121,20 @@ export default function OrderHistoryPage() {
                     onClick={() => setActiveTab(tab.key)}
                     className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors ${
                       isActive
-                        ? 'bg-[#1A5235] text-white shadow-xs'
+                        ? 'bg-forest text-white shadow-sm'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200/70'
                     }`}
                   >
                     {tab.label}
+                    {count > 0 && (
+                      <span
+                        className={`ml-1.5 rounded-full px-1.5 text-[11px] ${
+                          isActive ? 'bg-white/20' : 'bg-white text-slate-500'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -180,7 +148,7 @@ export default function OrderHistoryPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari ID pesanan atau bahan..."
-                className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#1A5235]"
+                className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-forest"
               />
             </div>
           </div>
@@ -200,7 +168,7 @@ export default function OrderHistoryPage() {
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 bg-[#1A5235] text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#144029] transition-colors"
+              className="inline-flex items-center gap-2 bg-forest text-white text-sm font-semibold px-5 py-2.5 rounded-xl hover:bg-[#144029] transition-colors"
             >
               Mulai Belanja Bahan Sisa
             </Link>
@@ -209,7 +177,8 @@ export default function OrderHistoryPage() {
           <div className="space-y-4">
             {filteredOrders.map((order) => {
               const statusInfo =
-                STATUS_CONFIG[order.status] || STATUS_CONFIG.pending_payment;
+                ORDER_STATUS_CONFIG[order.status] ||
+                ORDER_STATUS_CONFIG.pending_payment;
               const StatusIcon = statusInfo.icon;
               const firstItem = order.items?.[0];
               const extraItemsCount = (order.items?.length || 1) - 1;
@@ -217,18 +186,18 @@ export default function OrderHistoryPage() {
               return (
                 <div
                   key={order.id}
-                  className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm hover:border-[#1A5235]/30 transition-all"
+                  className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-sm hover:border-forest/30 transition-all"
                 >
                   {/* Baris Atas: ID Pesanan, Tanggal & Status Badge */}
                   <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                     <div className="flex flex-wrap items-center gap-2.5 text-xs sm:text-sm">
                       <span className="inline-flex items-center gap-1.5 font-bold text-slate-800">
-                        <Package className="h-4 w-4 text-[#1A5235]" />
+                        <Package className="h-4 w-4 text-forest" />
                         {order.id}
                       </span>
                       <span className="text-slate-300">•</span>
                       <span className="text-slate-500">
-                        {formatTanggal(order.created_at)}
+                        {formatDate(order.created_at)}
                       </span>
                       <span className="text-slate-300 hidden sm:inline">•</span>
                       <span className="text-slate-500 hidden sm:inline">
@@ -240,7 +209,7 @@ export default function OrderHistoryPage() {
                       className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${statusInfo.badgeClass}`}
                     >
                       <StatusIcon className="h-3.5 w-3.5" />
-                      {statusInfo.label}
+                      {getStatusLabel(order)}
                     </span>
                   </div>
 
@@ -251,10 +220,10 @@ export default function OrderHistoryPage() {
                         <img
                           src={firstItem.foto}
                           alt={firstItem.nama_bahan}
-                          className="h-16 w-20 rounded-xl object-cover border border-slate-200 flex-shrink-0 bg-slate-100"
+                          className="h-16 w-20 rounded-xl object-cover border border-slate-200 flex-shrink-0 bg-slate-100 text-[0px]"
                         />
                         <div>
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1A5235]">
+                          <div className="flex items-center gap-1.5 text-xs font-semibold text-forest">
                             <Store className="h-3.5 w-3.5" />
                             <span>{firstItem.seller_name}</span>
                           </div>
@@ -265,7 +234,7 @@ export default function OrderHistoryPage() {
                             {firstItem.qty} {firstItem.satuan} ×{' '}
                             {formatRupiah(firstItem.harga)}
                             {extraItemsCount > 0 && (
-                              <span className="ml-2 font-semibold text-[#1A5235]">
+                              <span className="ml-2 font-semibold text-forest">
                                 (+{extraItemsCount} produk lainnya)
                               </span>
                             )}
@@ -280,13 +249,13 @@ export default function OrderHistoryPage() {
                         <span className="block text-xs text-slate-500">
                           Total Pembayaran
                         </span>
-                        <span className="text-lg font-extrabold text-[#1A5235]">
+                        <span className="text-lg font-extrabold text-forest">
                           {formatRupiah(order.total_bayar)}
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1A5235] bg-[#EAF4EE] px-2.5 py-0.5 rounded-full mt-1">
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest bg-[#EAF4EE] px-2.5 py-0.5 rounded-full mt-1">
                         <Leaf className="h-3 w-3" />
-                        {order.total_berat_kg} kg terselamatkan
+                        {formatUnit(order.total_berat_kg, 'kg')} terselamatkan
                       </span>
                     </div>
                   </div>
@@ -296,8 +265,8 @@ export default function OrderHistoryPage() {
                     {order.status === 'shipped' && (
                       <button
                         type="button"
-                        onClick={() => confirmOrderReceived(order.id)}
-                        className="px-4 py-2 rounded-xl border border-[#1A5235] text-[#1A5235] hover:bg-[#1A5235]/5 text-xs sm:text-sm font-bold transition-colors"
+                        onClick={() => setConfirmOrderId(order.id)}
+                        className="px-4 py-2 rounded-xl border border-forest text-forest hover:bg-forest/5 text-xs sm:text-sm font-bold transition-colors"
                       >
                         Pesanan Diterima
                       </button>
@@ -307,8 +276,8 @@ export default function OrderHistoryPage() {
                       to={`/orders/${order.id}`}
                       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white transition-colors ${
                         order.status === 'pending_payment'
-                          ? 'bg-[#D96B27] hover:bg-[#c25d1f]'
-                          : 'bg-[#1A5235] hover:bg-[#144029]'
+                          ? 'bg-orange hover:bg-[#c25d1f]'
+                          : 'bg-forest hover:bg-[#144029]'
                       }`}
                     >
                       <span>
@@ -325,6 +294,31 @@ export default function OrderHistoryPage() {
           </div>
         )}
       </div>
+
+      <Modal
+        open={Boolean(confirmOrderId)}
+        onClose={() => setConfirmOrderId(null)}
+        title="Konfirmasi Pesanan Diterima"
+        maxWidth="max-w-md"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setConfirmOrderId(null)}>
+              Batal
+            </Button>
+            <Button
+              onClick={() => {
+                confirmOrderReceived(confirmOrderId);
+                setConfirmOrderId(null);
+              }}
+            >
+              Ya, Sudah Diterima
+            </Button>
+          </>
+        }
+      >
+        Pastikan semua bahan pesanan {confirmOrderId} sudah kamu terima dan
+        sesuai. Setelah dikonfirmasi, dana diteruskan ke mitra.
+      </Modal>
     </div>
   );
 }

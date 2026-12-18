@@ -5,6 +5,7 @@ import {
   COURIER_OPTIONS,
   MOCK_ORDERS,
 } from '../utils/mockData';
+import { getNextStatus } from '../utils/orderStatus';
 
 const CartContext = createContext(null);
 
@@ -19,20 +20,23 @@ export function CartProvider({ children }) {
   const addToCart = (product) => {
     setCartItems((prev) => {
       const existingIndex = prev.findIndex(
-        (item) => item.material_id === product.material_id
+        (item) => item.material_id === product.material_id,
       );
 
       if (existingIndex > -1) {
         const updated = [...prev];
         const current = updated[existingIndex];
-        const nextQty = Math.min(current.qty + (product.qty || 1), current.stok);
+        const nextQty = Math.min(
+          current.qty + (product.qty || 1),
+          current.stok,
+        );
         updated[existingIndex] = { ...current, qty: nextQty };
         return updated;
       }
 
       const initialQty = Math.min(
         Math.max(product.min_order || 1, product.qty || 1),
-        product.stok
+        product.stok,
       );
 
       return [
@@ -54,7 +58,7 @@ export function CartProvider({ children }) {
         const minQty = item.min_order || 1;
         const clampedQty = Math.max(minQty, Math.min(newQty, item.stok));
         return { ...item, qty: clampedQty };
-      })
+      }),
     );
   };
 
@@ -99,11 +103,11 @@ export function CartProvider({ children }) {
     const totalItems = cartItems.length;
     const subtotal = cartItems.reduce(
       (sum, item) => sum + item.harga * item.qty,
-      0
+      0,
     );
     const totalWeightKg = cartItems.reduce(
       (sum, item) => sum + (item.berat_per_unit_kg || 1) * item.qty,
-      0
+      0,
     );
     const shippingCost = totalItems === 0 ? 0 : selectedCourier.ongkir;
     const totalPayment = subtotal + shippingCost;
@@ -124,7 +128,7 @@ export function CartProvider({ children }) {
     const now = new Date();
     const deadline = new Date(now.getTime() + 24 * 60 * 60 * 1000); // Batas bayar 24 jam
     const orderId = `ORD-${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(
-      now.getDate()
+      now.getDate(),
     ).padStart(2, '0')}-${Math.floor(100 + Math.random() * 900)}`;
 
     const newOrder = {
@@ -148,13 +152,35 @@ export function CartProvider({ children }) {
     return newOrder;
   };
 
-  // Konfirmasi pesanan diterima oleh pembeli (ubah status ke 'completed')
-  const confirmOrderReceived = (orderId) => {
+  // Ubah status satu pesanan (nanti diganti PATCH /api/v1/orders/:id/status)
+  const updateOrderStatus = (orderId, status) => {
+    setOrders((prev) =>
+      prev.map((ord) => (ord.id === orderId ? { ...ord, status } : ord)),
+    );
+  };
+
+  // Simulasi untuk demo tanpa backend: maju satu tahap status
+  const advanceOrderStatus = (orderId) => {
     setOrders((prev) =>
       prev.map((ord) =>
-        ord.id === orderId ? { ...ord, status: 'completed' } : ord
-      )
+        ord.id === orderId
+          ? {
+              ...ord,
+              status: getNextStatus(ord.status),
+              no_resi:
+                ord.no_resi ||
+                (getNextStatus(ord.status) === 'shipped'
+                  ? `SJ-${ord.id.slice(-3)}-${Date.now().toString().slice(-6)}`
+                  : null),
+            }
+          : ord,
+      ),
     );
+  };
+
+  // Konfirmasi pesanan diterima oleh pembeli (ubah status ke 'completed')
+  const confirmOrderReceived = (orderId) => {
+    updateOrderStatus(orderId, 'completed');
   };
 
   return (
@@ -176,6 +202,8 @@ export function CartProvider({ children }) {
         clearCart,
         createOrder,
         confirmOrderReceived,
+        updateOrderStatus,
+        advanceOrderStatus,
       }}
     >
       {children}
