@@ -3,6 +3,7 @@ import {
   Clock,
   PackageCheck,
   Sparkles,
+  Timer,
   Truck,
 } from 'lucide-react';
 
@@ -20,6 +21,15 @@ export const getNextStatus = (status) => {
   if (index === -1 || index === ORDER_STATUS_FLOW.length - 1) return status;
   return ORDER_STATUS_FLOW[index + 1];
 };
+
+// Pesanan belum dibayar dan sudah lewat batas waktu pembayaran
+export const isOrderExpired = (order) =>
+  order?.status === 'pending_payment' &&
+  Boolean(order.batas_bayar) &&
+  new Date(order.batas_bayar).getTime() <= Date.now();
+
+export const getStatusKey = (order) =>
+  isOrderExpired(order) ? 'expired' : order?.status;
 
 export const isPickupOrder = (order) =>
   Boolean(order?.kurir?.toLowerCase().includes('pick-up'));
@@ -47,6 +57,11 @@ export const ORDER_STATUS_CONFIG = {
     badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
     icon: Truck,
   },
+  expired: {
+    label: 'Kedaluwarsa',
+    badgeClass: 'bg-slate-100 text-slate-500 border-slate-200',
+    icon: Timer,
+  },
   completed: {
     label: 'Selesai',
     badgeClass: 'bg-[#EAF4EE] text-forest border-forest/25',
@@ -56,7 +71,8 @@ export const ORDER_STATUS_CONFIG = {
 
 export const getStatusLabel = (order) => {
   const config =
-    ORDER_STATUS_CONFIG[order?.status] || ORDER_STATUS_CONFIG.pending_payment;
+    ORDER_STATUS_CONFIG[getStatusKey(order)] ||
+    ORDER_STATUS_CONFIG.pending_payment;
   return isPickupOrder(order) && config.pickupLabel
     ? config.pickupLabel
     : config.label;

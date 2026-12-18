@@ -14,7 +14,12 @@ import { useCart } from '../../context/CartContext';
 import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
 import { formatDate, formatRupiah, formatUnit } from '../../utils/formatters';
-import { ORDER_STATUS_CONFIG, getStatusLabel } from '../../utils/orderStatus';
+import {
+  ORDER_STATUS_CONFIG,
+  getStatusKey,
+  getStatusLabel,
+  isOrderExpired,
+} from '../../utils/orderStatus';
 
 const STATUS_TABS = [
   { key: 'all', label: 'Semua' },
@@ -28,6 +33,8 @@ const matchesTab = (order, tab) => {
   if (tab === 'all') return true;
   if (tab === 'processing')
     return order.status === 'confirmed' || order.status === 'preparing';
+  if (tab === 'pending_payment')
+    return order.status === 'pending_payment' && !isOrderExpired(order);
   return order.status === tab;
 };
 
@@ -177,7 +184,7 @@ export default function OrderHistoryPage() {
           <div className="space-y-4">
             {filteredOrders.map((order) => {
               const statusInfo =
-                ORDER_STATUS_CONFIG[order.status] ||
+                ORDER_STATUS_CONFIG[getStatusKey(order)] ||
                 ORDER_STATUS_CONFIG.pending_payment;
               const StatusIcon = statusInfo.icon;
               const firstItem = order.items?.[0];
@@ -275,15 +282,19 @@ export default function OrderHistoryPage() {
                     <Link
                       to={`/orders/${order.id}`}
                       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white transition-colors ${
-                        order.status === 'pending_payment'
-                          ? 'bg-orange hover:bg-[#c25d1f]'
-                          : 'bg-forest hover:bg-[#144029]'
+                        isOrderExpired(order)
+                          ? 'bg-slate-500 hover:bg-slate-600'
+                          : order.status === 'pending_payment'
+                            ? 'bg-orange hover:bg-[#c25d1f]'
+                            : 'bg-forest hover:bg-[#144029]'
                       }`}
                     >
                       <span>
-                        {order.status === 'pending_payment'
-                          ? 'Bayar Sekarang'
-                          : 'Lacak & Detail Pesanan'}
+                        {isOrderExpired(order)
+                          ? 'Lihat Detail'
+                          : order.status === 'pending_payment'
+                            ? 'Bayar Sekarang'
+                            : 'Lacak & Detail Pesanan'}
                       </span>
                       <ArrowRight className="h-4 w-4" />
                     </Link>

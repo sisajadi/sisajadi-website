@@ -16,6 +16,7 @@ import {
   ReceiptText,
   Sparkles,
   Store,
+  Timer,
   Truck,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -29,7 +30,9 @@ import {
 import {
   ORDER_STATUS_CONFIG,
   ORDER_STATUS_FLOW,
+  getStatusKey,
   getStatusLabel,
+  isOrderExpired,
   isPickupOrder,
 } from '../../utils/orderStatus';
 
@@ -122,10 +125,12 @@ export default function OrderTrackingPage() {
   }
 
   const isPickup = isPickupOrder(order);
+  const isExpired = isOrderExpired(order);
   // pending_payment = -1, confirmed = 0, ... completed = 3
   const activeStepIndex = ORDER_STATUS_FLOW.indexOf(status) - 1;
   const statusConfig =
-    ORDER_STATUS_CONFIG[status] || ORDER_STATUS_CONFIG.pending_payment;
+    ORDER_STATUS_CONFIG[getStatusKey(order)] ||
+    ORDER_STATUS_CONFIG.pending_payment;
 
   const steps = [
     {
@@ -215,7 +220,28 @@ export default function OrderTrackingPage() {
       </div>
 
       {/* Instruksi pembayaran + countdown */}
-      {status === 'pending_payment' && (
+      {isExpired && (
+        <section className="flex flex-col items-start gap-3 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <Timer className="mt-0.5 h-6 w-6 flex-shrink-0 text-slate-400" />
+            <div>
+              <h2 className="text-lg font-bold text-slate-800">
+                Batas Pembayaran Telah Berakhir
+              </h2>
+              <p className="mt-0.5 text-sm text-slate-500">
+                Pesanan ini kedaluwarsa pada {formatDateTime(order.batas_bayar)}
+                . Stok dikembalikan ke mitra, silakan pesan ulang bila masih
+                membutuhkan bahan ini.
+              </p>
+            </div>
+          </div>
+          <Link to="/">
+            <Button variant="outline">Belanja Lagi</Button>
+          </Link>
+        </section>
+      )}
+
+      {status === 'pending_payment' && !isExpired && (
         <section className="overflow-hidden rounded-2xl border border-orange/30 bg-white shadow-sm">
           <div className="flex flex-col justify-between gap-4 bg-orange px-6 py-5 text-white md:flex-row md:items-center">
             <div className="flex items-start gap-3">
@@ -394,7 +420,7 @@ export default function OrderTrackingPage() {
         )}
 
         {/* Hanya muncul saat `npm run dev`, untuk demo tanpa backend */}
-        {import.meta.env.DEV && status !== 'completed' && (
+        {import.meta.env.DEV && status !== 'completed' && !isExpired && (
           <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-dashed border-slate-200 pt-4 text-xs text-slate-500">
             <FlaskConical className="h-4 w-4" />
             <span>Mode demo (mock data):</span>

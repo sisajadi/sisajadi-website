@@ -1,4 +1,13 @@
+import fotoKainKatun from '../assets/mock/kain-katun-perca.jpg';
+import fotoKertasArtCarton from '../assets/mock/kertas-art-carton.jpg';
+
 // Data dummy
+
+// Tanggal dibuat relatif terhadap hari ini supaya demo selalu terlihat segar
+const hoursAgo = (hours) =>
+  new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+const hoursFromNow = (hours) =>
+  new Date(Date.now() + hours * 60 * 60 * 1000).toISOString();
 
 export const MOCK_CART_ITEMS = [
   {
@@ -16,7 +25,7 @@ export const MOCK_CART_ITEMS = [
     min_order: 1,
     qty: 2,
     berat_per_unit_kg: 1, // 2 kg x 1 kg = 2 kg
-    foto: 'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?w=300&q=80',
+    foto: fotoKainKatun,
   },
   {
     id: 2,
@@ -33,7 +42,7 @@ export const MOCK_CART_ITEMS = [
     min_order: 1,
     qty: 1,
     berat_per_unit_kg: 6, // 1 bundle x 6 kg = 6 kg (Total bersama item 1 = 8 kg)
-    foto: 'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?w=300&q=80',
+    foto: fotoKertasArtCarton,
   },
 ];
 
@@ -71,10 +80,10 @@ export const COURIER_OPTIONS = [
 export const MOCK_ORDERS = [
   {
     id: 'ORD-20261117-001',
-    created_at: '2026-11-17T08:30:00Z',
+    created_at: hoursAgo(2),
     status: 'pending_payment', // pending_payment | confirmed | preparing | shipped | completed
     metode_pembayaran: 'QRIS',
-    batas_bayar: '2026-11-18T08:30:00Z',
+    batas_bayar: hoursFromNow(22),
     kurir: 'Kurir Lokal Instan',
     no_resi: null,
     alamat: MOCK_SHIPPING_ADDRESS,
@@ -86,7 +95,7 @@ export const MOCK_ORDERS = [
   },
   {
     id: 'ORD-20261114-002',
-    created_at: '2026-11-14T10:15:00Z',
+    created_at: hoursAgo(72),
     status: 'shipped',
     metode_pembayaran: 'Virtual Account BCA',
     batas_bayar: null,
@@ -98,5 +107,20 @@ export const MOCK_ORDERS = [
     ongkir: 15000,
     total_bayar: 51000,
     total_berat_kg: 2,
+  },
+  {
+    id: 'ORD-20261110-003',
+    created_at: hoursAgo(96),
+    status: 'pending_payment',
+    metode_pembayaran: 'Virtual Account',
+    batas_bayar: hoursAgo(72), // sudah lewat batas -> tampil Kedaluwarsa
+    kurir: 'Kargo Ekonomis',
+    no_resi: null,
+    alamat: MOCK_SHIPPING_ADDRESS,
+    items: [MOCK_CART_ITEMS[1]],
+    subtotal: 45000,
+    ongkir: 15000,
+    total_bayar: 60000,
+    total_berat_kg: 6,
   },
 ];
