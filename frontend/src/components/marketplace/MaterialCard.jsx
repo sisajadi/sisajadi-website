@@ -10,7 +10,7 @@ const MaterialCard = ({
   return (
     <div
       onClick={() => onClick?.(material)}
-      className="cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-white transition-shadow hover:shadow-md"
+      className="cursor-pointer overflow-hidden rounded-2xl border border-gray-200 bg-white transition duration-200 hover:shadow-lg motion-safe:hover:-translate-y-1"
     >
       {/* Gambar Produk */}
       <div className="relative h-48 bg-gray-100">
