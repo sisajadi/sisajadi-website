@@ -4,7 +4,12 @@ import { useLocation, useNavigate } from "react-router-dom";
 import CategoryFilter from "../../components/marketplace/CategoryFilter";
 import MaterialCard from "../../components/marketplace/MaterialCard";
 import { useMaterials } from "../../hooks/useMaterials";
+import PromoBanner from "../../components/marketplace/PromoBanner";
+import { useAuth } from "../../context/AuthContext";
 import bannerImage from "../../assets/banner-sisajadi.png";
+import kainImage from "../../assets/products/kain-katun/kain-katun-1.jpg";
+import kayuImage from "../../assets/products/kayu-mahoni/kayu-mahoni-2.jpg";
+import kertasImage from "../../assets/products/kertas-art-paper/kertas-art-paper-1.jpg";
 
 const HomePage = () => {
   const {
@@ -23,6 +28,7 @@ const HomePage = () => {
 
   const routerLocation = useLocation();
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const productSection = useRef(null);
 
@@ -81,6 +87,45 @@ const HomePage = () => {
     });
   };
 
+  // Pilih kategori dari banner lalu scroll ke produk
+  const showCategory = (name) => {
+    setCategory(name);
+    scrollToProducts();
+  };
+
+  // Isi slide banner
+  const bannerSlides = [
+    {
+      title: ["Ubah Sisa Produksi", "Jadi Karya Baru!"],
+      text: "Pasar bahan sisa konveksi, percetakan, dan industri kreatif yang berkelanjutan.",
+      buttonLabel: "Mulai Eksplorasi",
+      onClick: scrollToProducts,
+      image: bannerImage,
+    },
+    {
+      title: ["Kain Perca untuk", "Kreasi Berikutnya"],
+      text: "Katun, denim, dan satin sisa jahitan untuk tas, patchwork, dan aksesori.",
+      buttonLabel: "Lihat Kain",
+      onClick: () => showCategory("Kain Konveksi"),
+      image: kainImage,
+    },
+    {
+      title: ["Potongan Kayu,", "Banyak Kegunaan"],
+      text: "Sisa potongan kayu yang masih bisa diolah jadi kerajinan dan dekorasi.",
+      buttonLabel: "Lihat Kayu",
+      onClick: () => showCategory("Kayu"),
+      image: kayuImage,
+    },
+    {
+      title: ["Punya Sisa Bahan", "Produksi?"],
+      text: "Jual ke pengrajin dan mahasiswa yang membutuhkan lewat SisaJadi.",
+      buttonLabel: "Jual Sisa Bahan",
+      onClick: () =>
+        navigate(user?.role === "seller" ? "/seller/dashboard" : "/register"),
+      image: kertasImage,
+    },
+  ];
+
   // Reset pencarian dan semua filter
   const handleResetFilters = () => {
     setKeyword("");
@@ -93,7 +138,7 @@ const HomePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-gray-800">
+    <div className="min-h-screen text-gray-800">
 
       {/* KATEGORI */}
       <section className="mb-4">
@@ -105,122 +150,7 @@ const HomePage = () => {
 
       {/* BANNER PROMOSI */}
       <section className="mb-7">
-        <div className="relative flex min-h-[270px] items-center overflow-hidden rounded-2xl bg-[#285A3C] [container-type:inline-size] sm:min-h-[310px] lg:block lg:min-h-0 lg:aspect-[1456/290]">
-
-          <svg
-            viewBox="0 0 1456 290"
-            className="absolute inset-0 hidden h-full w-full lg:block"
-            role="img"
-            aria-label="Bahan sisa produksi"
-          >
-            <defs>
-              <clipPath id="bannerArtClip">
-                <path d="M834 0 C828 115 775 205 684 252 L684 290 L1456 290 L1456 0 Z" />
-              </clipPath>
-
-              <g id="bannerLeaf">
-                <path d="M0 0 C20 -36 70 -38 104 0 C70 38 20 36 0 0 Z" />
-                <path
-                  d="M4 0 L88 0"
-                  fill="none"
-                  stroke="#285A3C"
-                  strokeWidth="3"
-                />
-              </g>
-            </defs>
-
-            <g fill="#47804A">
-              <use href="#bannerLeaf" transform="translate(-12 62) rotate(-55)" />
-              <use href="#bannerLeaf" transform="translate(-22 92) rotate(20) scale(0.8)" />
-              <use href="#bannerLeaf" transform="translate(565 292) rotate(-118)" />
-              <use href="#bannerLeaf" transform="translate(575 292) rotate(-48) scale(0.8)" />
-            </g>
-
-            <g transform="translate(675 138) scale(1.35)" opacity="0.14">
-              {[0, 120, 240].map((angle) => (
-                <g key={angle} transform={`rotate(${angle})`}>
-                  <path
-                    d="M-26 -15 L-12 -39 Q0 -56 12 -39 L22 -22"
-                    fill="none"
-                    stroke="white"
-                    strokeWidth="18"
-                    strokeLinejoin="round"
-                  />
-                  <path d="M38 -31 L34 -2 L6 -13 Z" fill="white" />
-                </g>
-              ))}
-            </g>
-
-            <g clipPath="url(#bannerArtClip)">
-              <rect x="684" width="772" height="290" fill="#E98535" />
-              <image
-                href={bannerImage}
-                x="684"
-                y="0"
-                width="772"
-                height="290"
-                preserveAspectRatio="xMidYMid slice"
-              />
-            </g>
-
-            <path d="M575 290 C665 232 815 232 945 290 Z" fill="#3D7443" />
-
-            <g fill="#47804A">
-              <use href="#bannerLeaf" transform="translate(1470 108) rotate(-135)" />
-              <use href="#bannerLeaf" transform="translate(1468 98) rotate(-90) scale(0.85)" />
-              <use href="#bannerLeaf" transform="translate(1365 302) rotate(-28)" />
-              <use href="#bannerLeaf" transform="translate(1425 298) rotate(-78) scale(0.8)" />
-            </g>
-
-            <path
-              d="M862 80 L888 75 M873 49 L894 65 M911 35 L914 58"
-              stroke="white"
-              strokeWidth="5"
-              strokeLinecap="round"
-            />
-          </svg>
-
-          <div className="absolute inset-0 lg:hidden">
-            <img
-              src={bannerImage}
-              alt=""
-              className="h-full w-full object-cover opacity-20"
-            />
-          </div>
-
-          <div className="relative z-10 w-full px-7 py-10 text-white sm:px-12 lg:absolute lg:inset-y-0 lg:left-0 lg:flex lg:w-[55%] lg:flex-col lg:justify-center lg:py-0 lg:pl-[5.1cqw] lg:pr-0">
-
-            <h1 className="text-3xl font-extrabold leading-tight sm:text-4xl lg:text-[3.6cqw] lg:leading-[1.02]">
-              Ubah Sisa Produksi
-              <br />
-              Jadi Karya Baru!
-            </h1>
-
-            <p className="mt-4 text-sm leading-relaxed text-green-50 sm:text-base lg:mt-[0.8cqw] lg:text-[1.45cqw] lg:leading-[1.25]">
-              Pasar bahan sisa konveksi, percetakan,
-              <br className="hidden sm:block" />{" "}
-              dan industri kreatif yang berkelanjutan.
-            </p>
-
-            <button
-              type="button"
-              onClick={scrollToProducts}
-              className="mt-6 inline-flex items-center gap-3 self-start rounded-full bg-[#E3822F] px-7 py-3 font-semibold text-white transition hover:bg-[#c96f22] lg:mt-[1.1cqw] lg:gap-[1cqw] lg:px-[1.8cqw] lg:py-[0.8cqw] lg:text-[1.25cqw]"
-            >
-              Mulai Eksplorasi
-              <span aria-hidden="true" className="text-xl lg:text-[1.6cqw]">
-                →
-              </span>
-            </button>
-          </div>
-
-          <div className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 gap-2 lg:bottom-[1cqw] lg:gap-[1.1cqw]">
-            <span className="h-2.5 w-2.5 rounded-full bg-white lg:h-[0.75cqw] lg:w-[0.75cqw]" />
-            <span className="h-2.5 w-2.5 rounded-full border border-white lg:h-[0.75cqw] lg:w-[0.75cqw]" />
-            <span className="h-2.5 w-2.5 rounded-full border border-white lg:h-[0.75cqw] lg:w-[0.75cqw]" />
-            <span className="h-2.5 w-2.5 rounded-full border border-white lg:h-[0.75cqw] lg:w-[0.75cqw]" />
-          </div>
-        </div>
+        <PromoBanner slides={bannerSlides} />
       </section>
 
       {/* PRODUK */}
