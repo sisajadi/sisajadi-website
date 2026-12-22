@@ -1,6 +1,7 @@
 
 import React from "react";
 import EcoBadge from "./EcoBadge";
+import { formatLocation } from "../../utils/formatters";
 
 const MaterialCard = ({
   material,
@@ -49,7 +50,7 @@ const MaterialCard = ({
         </p>
 
         <p className="text-xs text-gray-500">
-          📍 {material.location || "Lokasi belum tersedia"}
+          📍 {formatLocation(material)}
         </p>
 
         <EcoBadge weight={material.wasteSaved || 30} />

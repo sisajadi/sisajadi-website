@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMaterials } from "../../hooks/useMaterials";
 import { useCart } from "../../context/CartContext";
+import { formatLocation } from "../../utils/formatters";
 
 const CATEGORIES = [
   "Semua",
@@ -102,7 +103,7 @@ const MaterialDetailPage = () => {
       material_id: material.id,
       seller_id: material.sellerId,
       seller_name: material.sellerName,
-      seller_city: material.location,
+      seller_city: formatLocation(material),
       nama_bahan: material.name,
       kategori: material.category,
       harga: material.price,
@@ -316,7 +317,7 @@ const MaterialDetailPage = () => {
                     <path d="M12 21s-7-6-7-11.5a7 7 0 0 1 14 0C19 15 12 21 12 21Z" />
                     <circle cx="12" cy="9.5" r="2.5" />
                   </Icon>
-                  {material.location || "Lokasi belum tersedia"}
+                  {formatLocation(material)}
                 </p>
               </div>
             </div>
