@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMaterials } from "../../hooks/useMaterials";
+import { useCart } from "../../context/CartContext";
 
 const CATEGORIES = [
   "Semua",
@@ -33,6 +34,7 @@ const MaterialDetailPage = () => {
   const navigate = useNavigate();
 
   const { allMaterials, setCategory } = useMaterials();
+  const { cartItems, addToCart } = useCart();
 
   const material =
     routerLocation.state?.material?.id === Number(id)
@@ -45,10 +47,12 @@ const MaterialDetailPage = () => {
 
   const [quantity, setQuantity] = useState(minimumOrder);
   const [activeImage, setActiveImage] = useState(0);
+  const [cartMessage, setCartMessage] = useState("");
 
   useEffect(() => {
     setQuantity(material?.minimumOrder || 1);
     setActiveImage(0);
+    setCartMessage("");
   }, [material?.id, material?.minimumOrder]);
 
   const images = material
@@ -86,7 +90,32 @@ const MaterialDetailPage = () => {
   const estimatedEmission = quantity * 15;
 
   const handleAddToCart = () => {
-    alert("Fitur keranjang akan dihubungkan setelah integrasi dengan FE3.");
+    const qtyInCart =
+      cartItems.find((item) => item.material_id === material.id)?.qty || 0;
+    const addedQty = Math.min(quantity, stock - qtyInCart);
+
+    if (addedQty <= 0) {
+      setCartMessage("Semua stok bahan ini sudah ada di keranjangmu.");
+      return;
+    }
+
+    // Nama field disesuaikan dengan format item di CartContext
+    addToCart({
+      material_id: material.id,
+      seller_id: material.sellerId,
+      seller_name: material.sellerName,
+      seller_city: material.location,
+      nama_bahan: material.name,
+      kategori: material.category,
+      harga: material.price,
+      satuan: unit,
+      stok: stock,
+      min_order: minimumOrder,
+      berat_per_unit_kg: material.weightPerUnitKg || 1,
+      foto: material.image,
+      qty: addedQty,
+    });
+    setCartMessage(`${addedQty} ${unit} ditambahkan ke keranjang.`);
   };
 
   if (!material) {
@@ -331,7 +360,12 @@ const MaterialDetailPage = () => {
                 <button
                   type="button"
                   onClick={() =>
-                    alert("Fitur chat akan dihubungkan setelah integrasi.")
+                    navigate("/chat", {
+                      state: {
+                        materialId: material.id,
+                        sellerId: material.sellerId,
+                      },
+                    })
                   }
                   className="flex h-12 items-center justify-center gap-2 rounded-lg border border-[#E98535] px-3 text-sm font-semibold text-[#D96B27] transition hover:bg-orange-50"
                 >
@@ -345,6 +379,22 @@ const MaterialDetailPage = () => {
                   Chat / Negosiasi
                 </button>
               </div>
+
+              {cartMessage && (
+                <div
+                  role="status"
+                  className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#F2F7F4] px-4 py-3 text-sm font-medium text-[#1A5235]"
+                >
+                  <span>{cartMessage}</span>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/cart")}
+                    className="font-semibold text-[#D96B27] hover:underline"
+                  >
+                    Lihat Keranjang
+                  </button>
+                </div>
+              )}
             </section>
           </div>
 
