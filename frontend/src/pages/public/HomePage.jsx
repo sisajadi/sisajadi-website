@@ -14,6 +14,8 @@ import kertasImage from "../../assets/products/kertas-art-paper/kertas-art-paper
 const HomePage = () => {
   const {
     materials,
+    availableMaterials,
+    locationOptions,
     keyword,
     setKeyword,
     category,
@@ -194,11 +196,18 @@ const HomePage = () => {
             className="rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#1A5235]"
           >
             <option value="Semua">Semua Lokasi</option>
-            <option value="Banjarmasin Tengah">Banjarmasin Tengah</option>
-            <option value="Banjarmasin Barat">Banjarmasin Barat</option>
-            <option value="Banjarmasin Timur">Banjarmasin Timur</option>
-            <option value="Banjarmasin Selatan">Banjarmasin Selatan</option>
-            <option value="Banjarmasin Utara">Banjarmasin Utara</option>
+            {locationOptions
+              .filter((name) => name !== "Semua")
+              .map((name) => {
+                const count = availableMaterials.filter(
+                  (material) => material.kecamatan === name
+                ).length;
+                return (
+                  <option key={name} value={name} disabled={count === 0}>
+                    {name} ({count})
+                  </option>
+                );
+              })}
           </select>
 
           <select

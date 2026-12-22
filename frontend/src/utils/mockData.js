@@ -404,7 +404,7 @@ export const MOCK_CART_ITEMS = [
     seller_id: 2, // sama dengan mockSellers id 2
     seller_name: 'Konveksi Maju Jaya',
     seller_verified: true,
-    seller_city: 'Pelambuan',
+    seller_city: 'Pelambuan, Banjarmasin Barat',
     nama_bahan: 'Kain Katun Combed 30s Perca Warna Earth Tone',
     kategori: 'Kain Konveksi',
     harga: 18000,
@@ -421,7 +421,7 @@ export const MOCK_CART_ITEMS = [
     seller_id: 12,
     seller_name: 'Percetakan Nusantara',
     seller_verified: false,
-    seller_city: 'Kota Surabaya',
+    seller_city: 'Banjarmasin Tengah',
     nama_bahan: 'Sisa Kertas Art Carton 260gsm - 100 Lembar',
     kategori: 'Kertas Percetakan',
     harga: 45000,

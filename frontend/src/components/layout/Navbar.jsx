@@ -156,12 +156,23 @@ function AccountMenu({ user, isAuthenticated, onLogout }) {
   );
 }
 
-/* Badge jumlah item keranjang */
-function CartBadge({ count }) {
+/* Badge jumlah item keranjang, memantul setiap kali ada bahan masuk */
+function CartBadge({ count, totalQty }) {
+  const [bump, setBump] = useState(0);
+  const prevQty = useRef(totalQty);
+
+  useEffect(() => {
+    if (totalQty > prevQty.current) setBump((value) => value + 1);
+    prevQty.current = totalQty;
+  }, [totalQty]);
+
   if (count === 0) return null;
 
   return (
-    <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-orange px-1 text-[11px] font-bold text-white">
+    <span
+      key={bump}
+      className={`${bump > 0 ? "cart-badge-pop " : ""}absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-orange px-1 text-[11px] font-bold text-white`}
+    >
       {count}
     </span>
   );
@@ -174,6 +185,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const { cartItems } = useCart();
   const cartCount = cartItems.length;
+  const cartQty = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
   const sellTo =
     user?.role === "seller" ? "/seller/dashboard" : "/register";
@@ -223,7 +235,7 @@ export default function Navbar() {
             className="relative flex h-11 w-11 items-center justify-center text-slate-800 transition hover:text-[#1A5235]"
           >
             <ShoppingCart size={27} />
-            <CartBadge count={cartCount} />
+            <CartBadge count={cartCount} totalQty={cartQty} />
           </Link>
 
           <AccountMenu
@@ -241,7 +253,7 @@ export default function Navbar() {
             className="relative inline-flex items-center justify-center rounded-lg p-2 text-slate-700 hover:bg-slate-100"
           >
             <ShoppingCart size={22} />
-            <CartBadge count={cartCount} />
+            <CartBadge count={cartCount} totalQty={cartQty} />
           </Link>
 
           <button
