@@ -4,7 +4,13 @@ import SellerLayout from "../components/layout/SellerLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import LoginPage from "../pages/auth/LoginPage";
 import RegisterPage from "../pages/auth/RegisterPage";
+import HomePage from "../pages/public/HomePage";
+import MaterialDetailPage from "../pages/public/MaterialDetailPage";
+import SellerStorefrontPage from "../pages/public/SellerStorefrontPage";
 import BuyerProfilePage from "../pages/buyer/BuyerProfilePage";
+import CartCheckoutPage from "../pages/buyer/CartCheckoutPage";
+import OrderHistoryPage from "../pages/buyer/OrderHistoryPage";
+import OrderTrackingPage from "../pages/buyer/OrderTrackingPage";
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -26,39 +32,20 @@ export default function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
 
       <Route element={<MainLayout />}>
-        <Route
-          path="/"
-          element={
-            <PlaceholderPage
-              title="Beranda"
-              description="Katalog bahan sisa akan ditampilkan di sini (FE 2)."
-            />
-          }
-        />
-        <Route
-          path="/cart"
-          element={
-            <PlaceholderPage
-              title="Keranjang"
-              description="Keranjang & checkout akan ditampilkan di sini (FE 2)."
-            />
-          }
-        />
-        <Route
-          path="/orders"
-          element={
-            <PlaceholderPage
-              title="Pesanan Saya"
-              description="Riwayat pesanan pembeli akan ditampilkan di sini (FE 2)."
-            />
-          }
-        />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/material/:id" element={<MaterialDetailPage />} />
+        <Route path="/toko/:id" element={<SellerStorefrontPage />} />
+        {/* FE 3: sementara publik agar bisa dites dengan mock data.
+            Pindahkan ke ProtectedRoute buyer setelah endpoint auth backend siap. */}
+        <Route path="/cart" element={<CartCheckoutPage />} />
+        <Route path="/orders" element={<OrderHistoryPage />} />
+        <Route path="/orders/:id" element={<OrderTrackingPage />} />
         <Route
           path="/chat"
           element={
             <PlaceholderPage
               title="Chat"
-              description="Chat & negosiasi akan ditampilkan di sini (FE 3)."
+              description="Chat & negosiasi akan ditampilkan di sini (FE 4)."
             />
           }
         />
