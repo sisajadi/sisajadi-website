@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
 import Button from "../common/Button";
 import logoSJ from "../../assets/logo-sj.jpg";
 
@@ -155,11 +156,24 @@ function AccountMenu({ user, isAuthenticated, onLogout }) {
   );
 }
 
+/* Badge jumlah item keranjang */
+function CartBadge({ count }) {
+  if (count === 0) return null;
+
+  return (
+    <span className="absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-orange px-1 text-[11px] font-bold text-white">
+      {count}
+    </span>
+  );
+}
+
 /* Main Navbar */
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const { cartItems } = useCart();
+  const cartCount = cartItems.length;
 
   const sellTo =
     user?.role === "seller" ? "/seller/dashboard" : "/register";
@@ -206,9 +220,10 @@ export default function Navbar() {
           <Link
             to="/cart"
             aria-label="Keranjang"
-            className="flex h-11 w-11 items-center justify-center text-slate-800 transition hover:text-[#1A5235]"
+            className="relative flex h-11 w-11 items-center justify-center text-slate-800 transition hover:text-[#1A5235]"
           >
             <ShoppingCart size={27} />
+            <CartBadge count={cartCount} />
           </Link>
 
           <AccountMenu
@@ -223,9 +238,10 @@ export default function Navbar() {
           <Link
             to="/cart"
             aria-label="Keranjang"
-            className="inline-flex items-center justify-center rounded-lg p-2 text-slate-700 hover:bg-slate-100"
+            className="relative inline-flex items-center justify-center rounded-lg p-2 text-slate-700 hover:bg-slate-100"
           >
             <ShoppingCart size={22} />
+            <CartBadge count={cartCount} />
           </Link>
 
           <button
