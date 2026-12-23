@@ -4,6 +4,7 @@ import { Mail, Lock, LogIn } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Input from "../../components/common/Input";
 import Button from "../../components/common/Button";
+import logoIcon from "../../assets/logo-icon.png";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -40,10 +41,8 @@ export default function LoginPage() {
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="mb-6 text-center">
-          <Link to="/" className="inline-flex items-center gap-2">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-forest text-sm font-bold text-white">
-              SJ
-            </span>
+          <Link to="/" className="inline-flex items-center gap-2.5">
+            <img src={logoIcon} alt="Logo SisaJadi" className="h-9 w-9 rounded-lg object-contain" />
             <span className="text-2xl font-bold text-forest">SisaJadi</span>
           </Link>
           <h1 className="mt-5 text-2xl font-bold text-slate-800">Masuk ke Akun</h1>
