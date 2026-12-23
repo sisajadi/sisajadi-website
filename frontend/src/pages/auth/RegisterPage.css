@@ -1,0 +1,37 @@
+.reg{--green:#14532d;--orange:#db5a16;display:grid;grid-template-columns:51% 1fr;min-height:100vh;background:#fcfcfc;color:#222;font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.reg *{box-sizing:border-box}
+.reg-hero{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(150deg,#d4520f,#5c3d12 30%,#0f3d22 65%);color:#fff}
+.reg-intro{padding:clamp(24px,5vw,72px) 48px 16px}
+.reg-intro h1{font-size:clamp(28px,3.2vw,50px);line-height:1.18;max-width:12em;margin:0}
+.reg-intro h1::after{content:"";display:block;width:44px;height:3px;background:#8bc34a;margin-top:20px}
+.reg-intro p{max-width:28em;line-height:1.6}
+.reg-intro ul{display:flex;gap:40px;list-style:none;padding:0}
+.reg-intro li{max-width:7em;font-size:14px}
+.reg-intro li span{display:grid;place-items:center;width:48px;height:48px;border:1px solid #8bc34a;border-radius:50%;margin-bottom:12px}
+.reg-hero>img{width:100%;display:block;-webkit-mask-image:linear-gradient(transparent,#000 18%);mask-image:linear-gradient(transparent,#000 18%)}
+.reg-panel{display:grid;place-items:center;padding:32px 24px}
+.reg form{width:100%;max-width:570px;display:flex;flex-direction:column}
+.reg-logo{align-self:center;width:270px}
+.reg h2{color:var(--green);text-align:center;font-size:32px;margin:16px 0 4px}
+.reg-sub{text-align:center;color:#666;margin:0 0 20px}
+.reg-roles{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.reg .reg-role{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:16px;margin:0;border:1px solid #ccc;border-radius:8px;cursor:pointer;font-weight:400}
+.reg-role input{position:absolute;opacity:0}
+.reg-role:has(:checked){border:2px solid var(--green);background:#f3f8f4}
+.reg-role:has(:checked)::after{content:"✓";position:absolute;top:10px;right:10px;width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff}
+.reg-role:has(:focus-visible){outline:3px solid var(--orange)}
+.reg-role:has(:checked) strong{color:var(--green)}
+.reg-icon{font-size:32px}
+.reg label{font-weight:600;font-size:14px;margin:14px 0 6px}
+.reg input:not([type=radio],[type=checkbox]),.reg select{width:100%;height:42px;padding:0 14px;border:1px solid #d5d5d5;border-radius:6px;background:#fff;color:#222;font:inherit;font-size:14px}
+.reg-pass{position:relative}
+.reg .reg-pass input{padding-right:48px}
+.reg-pass button{position:absolute;right:8px;top:8px;background:none;border:0;cursor:pointer}
+.reg .reg-agree{display:flex;gap:8px;font-weight:400;margin:20px 0}
+.reg a{color:var(--orange);font-weight:600;text-decoration:none}
+.reg-submit{height:56px;border:0;border-radius:6px;background:var(--orange);color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
+.reg-submit:disabled{opacity:.6}
+.reg-error{color:#b91c1c;margin:0 0 12px}
+.reg-login{text-align:center}
+@media (max-width:900px){.reg{grid-template-columns:1fr}.reg-hero>img{display:none}.reg-intro ul{gap:20px}}
+@media (max-width:480px){.reg-roles{grid-template-columns:1fr}}
