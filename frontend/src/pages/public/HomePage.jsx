@@ -123,7 +123,7 @@ const HomePage = () => {
       text: "Jual ke pengrajin dan mahasiswa yang membutuhkan lewat SisaJadi.",
       buttonLabel: "Jual Sisa Bahan",
       onClick: () =>
-        navigate(user?.role === "seller" ? "/seller/dashboard" : "/register"),
+        navigate(user?.role === "seller" ? "/seller/dashboard" : "/register?role=seller"),
       image: kertasImage,
     },
   ];

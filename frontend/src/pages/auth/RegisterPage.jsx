@@ -1,53 +1,29 @@
-﻿import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import {
-  Mail,
-  Lock,
-  User,
-  Store,
-  Phone,
-  MapPin,
-  Eye,
-  EyeOff,
-  Leaf,
-  Handshake,
-  Sprout,
-  Check,
-  Scissors,
-} from "lucide-react";
+import { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Check, Mail, MapPin, Phone, Scissors, Store, User } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Input from "../../components/common/Input";
+import PasswordInput from "../../components/common/PasswordInput";
+import Select from "../../components/common/Select";
+import AuthSidePanel from "../../components/auth/AuthSidePanel";
+import { CITIES } from "../../utils/cities";
 import logoIcon from "../../assets/logo-icon.png";
-import registerTop from "../../assets/register-top.jpg.jpg";
-import registerBottom from "../../assets/register-bottom.jpg.jpg";
-
-const CITIES = [
-  "Bandung",
-  "Jakarta",
-  "Surabaya",
-  "Yogyakarta",
-  "Semarang",
-  "Medan",
-  "Makassar",
-  "Denpasar",
-  "Palembang",
-  "Lainnya",
-];
 
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
     city: "",
     password: "",
-    role: "buyer",
+    // /register?role=seller langsung memilih Mitra Penjual
+    role: searchParams.get("role") === "seller" ? "seller" : "buyer",
     storeName: "",
     agreeTerms: false,
   });
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -84,10 +60,6 @@ export default function RegisterPage() {
     }
     if (form.password.length < 6) {
       setError("Kata sandi minimal 6 karakter.");
-      return;
-    }
-    if (form.role === "seller" && !form.name.trim()) {
-      setError("Nama usaha/toko wajib diisi untuk Mitra Penjual.");
       return;
     }
     if (!form.agreeTerms) {
@@ -135,6 +107,7 @@ export default function RegisterPage() {
       <button
         type="button"
         onClick={() => handleRoleChange(value)}
+        aria-pressed={active}
         className={`relative flex min-h-[118px] w-full flex-col items-center justify-center rounded-xl border px-3 py-4 text-center transition-all ${
           active
             ? "border-2 border-[#1B5E3A] bg-white"
@@ -163,72 +136,10 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-slate-50 lg:grid lg:grid-cols-2">
-      <div className="relative hidden overflow-hidden bg-[#1A5235] lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
-        <div className="relative flex h-1/2 w-full">
-          <img
-            src={registerTop}
-            alt="Proses produksi dan kerajinan"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
-        <div className="relative flex h-1/2 w-full">
-          <img
-            src={registerBottom}
-            alt="Hasil kerajinan bahan sisa"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/55 to-black/80" />
-        <div className="absolute inset-x-0 top-0 h-px bg-white/10" />
-
-        <div className="absolute inset-0 z-10 flex flex-col justify-center px-10 py-10 xl:px-16">
-          <p className="mb-3 inline-flex w-fit items-center rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-medium tracking-wide text-white/90 backdrop-blur-sm">
-            Ekonomi Sirkular untuk Semua
-          </p>
-          <h2 className="max-w-lg text-3xl font-bold leading-tight text-white drop-shadow-sm xl:text-[42px] xl:leading-[1.15]">
-            Bergabung dalam Ekosistem Ekonomi Sirkular
-          </h2>
-          <div className="mt-5 flex items-center gap-3">
-            <span className="h-px w-12 bg-orange" />
-            <span className="h-1.5 w-1.5 rounded-full bg-[#7FBF9A]" />
-            <span className="h-px w-20 bg-white/30" />
-          </div>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-white/90 drop-shadow-sm xl:text-base">
-            Sisa produksi bukan akhir, tapi awal dari peluang baru. Bersama SisaJadi,
-            kreasikan nilai, dukung lingkungan, dan tumbuhkan ekonomi yang berkelanjutan.
-          </p>
-
-          <div className="mt-8 space-y-4">
-            <div className="flex items-start gap-3.5">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#A7E3C1] ring-1 ring-white/15 backdrop-blur-sm">
-                <Leaf size={20} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-white drop-shadow-sm">Ramah Lingkungan</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-white/80 drop-shadow-sm">Kurangi limbah dengan memberi bahan sisa kesempatan kedua.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3.5">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#F6C28B] ring-1 ring-white/15 backdrop-blur-sm">
-                <Handshake size={20} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-white drop-shadow-sm">Dukung UMKM Lokal</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-white/80 drop-shadow-sm">Perkuat pelaku usaha dan pengrajin di sekitar Anda.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3.5">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#A7E3C1] ring-1 ring-white/15 backdrop-blur-sm">
-                <Sprout size={20} aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-white drop-shadow-sm">Ciptakan Peluang Baru</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-white/80 drop-shadow-sm">Ubah sisa produksi jadi produk bernilai dan sumber penghasilan.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <AuthSidePanel
+        title="Bergabung dalam Ekosistem Ekonomi Sirkular"
+        text="Sisa produksi bukan akhir, tapi awal dari peluang baru. Bersama SisaJadi, kreasikan nilai, dukung lingkungan, dan tumbuhkan ekonomi yang berkelanjutan."
+      />
 
       <div className="flex min-h-screen items-center justify-center bg-white px-4 py-8 sm:px-8">
         <div className="w-full max-w-md">
@@ -306,66 +217,27 @@ export default function RegisterPage() {
               required
             />
 
-            <div className="w-full">
-              <label htmlFor="city" className="mb-1.5 block text-sm font-medium text-slate-700">
-                Kota / Domisili
-              </label>
-              <div className="relative">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                  <MapPin size={18} aria-hidden="true" />
-                </span>
-                <select
-                  id="city"
-                  name="city"
-                  value={form.city}
-                  onChange={handleChange}
-                  required
-                  className="w-full appearance-none rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-9 text-sm text-slate-800 transition-colors focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15"
-                >
-                  <option value="">Pilih kota / domisili Anda</option>
-                  {CITIES.map((city) => (
-                    <option key={city} value={city}>
-                      {city}
-                    </option>
-                  ))}
-                </select>
-                <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400">
-                  <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.51a.75.75 0 01-1.08 0l-4.25-4.51a.75.75 0 01.02-1.06z" clipRule="evenodd" />
-                  </svg>
-                </span>
-              </div>
-            </div>
+            <Select
+              label="Kota / Domisili"
+              name="city"
+              value={form.city}
+              onChange={handleChange}
+              placeholder="Pilih kota / domisili Anda"
+              options={CITIES}
+              icon={MapPin}
+              required
+            />
 
-            <div className="w-full">
-              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
-                Buat Password
-              </label>
-              <div className="relative">
-                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
-                  <Lock size={18} aria-hidden="true" />
-                </span>
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  value={form.password}
-                  onChange={handleChange}
-                  placeholder="Masukkan password"
-                  autoComplete="new-password"
-                  required
-                  className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-11 text-sm text-slate-800 placeholder:text-slate-400 transition-colors focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 hover:text-slate-600"
-                  aria-label={showPassword ? "Sembunyikan password" : "Lihat password"}
-                >
-                  {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
-                </button>
-              </div>
-            </div>
+            <PasswordInput
+              label="Buat Password"
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="Minimal 6 karakter"
+              autoComplete="new-password"
+              minLength={6}
+              required
+            />
 
             <label className="flex items-start gap-2.5 text-sm text-slate-600">
               <input

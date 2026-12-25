@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Menu } from "lucide-react";
 import SellerSidebar from "./SellerSidebar";
+import logoIcon from "../../assets/logo-icon.png";
 
 export default function SellerLayout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -24,9 +25,7 @@ export default function SellerLayout({ children }) {
             <Menu size={22} />
           </button>
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-md bg-forest text-xs font-bold text-white">
-              SJ
-            </span>
+            <img src={logoIcon} alt="" className="h-8 w-auto" />
             <span className="text-base font-bold text-forest">SisaJadi</span>
             <span className="text-xs font-medium text-orange">Mitra</span>
           </div>
