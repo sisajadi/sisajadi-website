@@ -188,7 +188,7 @@ export default function Navbar() {
   const cartQty = cartItems.reduce((sum, item) => sum + item.qty, 0);
 
   const sellTo =
-    user?.role === "seller" ? "/seller/dashboard" : "/register";
+    user?.role === "seller" ? "/seller/dashboard" : "/register?role=seller";
 
   const handleLogout = () => {
     logout();

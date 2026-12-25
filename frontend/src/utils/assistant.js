@@ -64,8 +64,8 @@ export const ASSISTANT_TOPICS = [
     quick: true,
     keywords: ["jual", "jadi mitra", "mitra", "seller", "penjual", "buka toko", "daftar usaha"],
     answer:
-      "Kalau usahamu punya sisa produksi, daftar akun lalu pilih peran Mitra Usaha dan isi nama usahamu.",
-    links: [{ label: "Daftar jadi mitra", to: "/register" }],
+      "Kalau usahamu punya sisa produksi, daftar akun lalu pilih peran Mitra Penjual dan isi nama usahamu.",
+    links: [{ label: "Daftar jadi mitra", to: "/register?role=seller" }],
   },
   {
     id: "nego",

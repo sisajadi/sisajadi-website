@@ -1,15 +1,23 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { User, Mail, Store, LogOut, Save } from "lucide-react";
+import { User, Mail, MapPin, Phone, Store, LogOut, Save } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import Input from "../../components/common/Input";
+import Select from "../../components/common/Select";
 import Button from "../../components/common/Button";
 import Badge from "../../components/common/Badge";
+import { CITIES } from "../../utils/cities";
 
 export default function BuyerProfilePage() {
   const { user, role, logout, updateProfile } = useAuth();
   const navigate = useNavigate();
-  const [form, setForm] = useState({ name: "", email: "", storeName: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    city: "",
+    storeName: "",
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -19,6 +27,8 @@ export default function BuyerProfilePage() {
       setForm({
         name: user.name || "",
         email: user.email || "",
+        phone: user.phone || "",
+        city: user.city || "",
         storeName: user.storeName || user.store_name || "",
       });
     }
@@ -35,7 +45,12 @@ export default function BuyerProfilePage() {
     setSuccess("");
     setSaving(true);
     try {
-      const payload = { name: form.name.trim(), email: form.email.trim() };
+      const payload = {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        city: form.city,
+      };
       if (role === "seller") payload.storeName = form.storeName.trim();
       await updateProfile(payload);
       setSuccess("Profil berhasil diperbarui.");
@@ -123,6 +138,25 @@ export default function BuyerProfilePage() {
             onChange={handleChange}
             icon={Mail}
             required
+          />
+          <Input
+            label="Nomor WhatsApp"
+            name="phone"
+            type="tel"
+            value={form.phone}
+            onChange={handleChange}
+            placeholder="08xxxxxxxxxx"
+            icon={Phone}
+            autoComplete="tel"
+          />
+          <Select
+            label="Kota / Domisili"
+            name="city"
+            value={form.city}
+            onChange={handleChange}
+            placeholder="Pilih kota / domisili"
+            options={CITIES}
+            icon={MapPin}
           />
           {role === "seller" && (
             <Input

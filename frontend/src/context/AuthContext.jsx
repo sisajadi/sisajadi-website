@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import api from "../services/api";
+import authService from "../services/authService";
 
 const AuthContext = createContext(null);
 
@@ -64,15 +64,15 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (credentials) => {
-    const response = await api.post("/auth/login", credentials);
-    const { nextToken, nextUser } = extractSession(response.data);
+    const response = await authService.login(credentials);
+    const { nextToken, nextUser } = extractSession(response);
     persistSession(nextToken, nextUser);
     return { token: nextToken, user: nextUser };
   };
 
   const register = async (payload) => {
-    const response = await api.post("/auth/register", payload);
-    const { nextToken, nextUser } = extractSession(response.data);
+    const response = await authService.register(payload);
+    const { nextToken, nextUser } = extractSession(response);
     if (nextToken && nextUser) {
       persistSession(nextToken, nextUser);
     }
@@ -88,16 +88,16 @@ export function AuthProvider({ children }) {
       clearSession();
       return null;
     }
-    const response = await api.get("/auth/profile");
-    const payload = response.data?.data ?? response.data ?? {};
+    const response = await authService.getProfile();
+    const payload = response?.data ?? response ?? {};
     const nextUser = payload.user || payload.profile || payload;
     persistSession(localStorage.getItem("token"), nextUser);
     return nextUser;
   };
 
   const updateProfile = async (payload) => {
-    const response = await api.put("/auth/profile", payload);
-    const data = response.data?.data ?? response.data ?? {};
+    const response = await authService.updateProfile(payload);
+    const data = response?.data ?? response ?? {};
     const nextUser = data.user || data.profile || data;
     persistSession(localStorage.getItem("token"), nextUser);
     return nextUser;

@@ -9,6 +9,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import logoIcon from "../../assets/logo-icon.png";
 
 const menuItems = [
   { to: "/seller/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -38,9 +39,7 @@ export default function SellerSidebar({ mobileOpen = false, onClose }) {
     <div className="flex h-full flex-col">
       <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
         <Link to="/" className="flex items-center gap-2" onClick={onClose}>
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-forest text-sm font-bold text-white">
-            SJ
-          </span>
+          <img src={logoIcon} alt="" className="h-9 w-auto" />
           <div>
             <p className="text-base font-bold text-forest">SisaJadi</p>
             <p className="text-[11px] font-medium text-orange">Panel Mitra</p>
