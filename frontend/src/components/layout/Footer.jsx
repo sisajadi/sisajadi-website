@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import logoIcon from "../../assets/logo-icon.png";
 import { Mail, MapPin, Recycle } from "lucide-react";
 
-export default function Footer() {
+export default function Footer({ onOpenAssistant }) {
   return (
     <footer className="border-t border-slate-200 bg-white">
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3">
@@ -28,6 +28,13 @@ export default function Footer() {
             <li><Link to="/cart" className="hover:text-forest">Keranjang</Link></li>
             <li><Link to="/orders" className="hover:text-forest">Pesanan</Link></li>
             <li><Link to="/chat" className="hover:text-forest">Chat & Negosiasi</Link></li>
+            {onOpenAssistant && (
+              <li>
+                <button type="button" onClick={onOpenAssistant} className="hover:text-forest">
+                  Bantuan
+                </button>
+              </li>
+            )}
           </ul>
         </div>
 

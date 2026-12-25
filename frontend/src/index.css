@@ -11,3 +11,40 @@
     color: #1f2937;
   }
 }
+
+/* Animasi interaksi halus. Mati otomatis bila pengguna memilih "kurangi animasi". */
+@media (prefers-reduced-motion: no-preference) {
+  /* Tombol sedikit mengecil saat ditekan.
+     Memakai `scale`, bukan `transform`, agar tidak bentrok dengan translate Tailwind. */
+  button,
+  button[class*="transition"],
+  a[class*="rounded-"] {
+    transition-property: color, background-color, border-color, box-shadow,
+      opacity, transform, scale;
+    transition-duration: 150ms;
+  }
+
+  button:not(:disabled):active,
+  a[class*="rounded-"]:active {
+    scale: 0.96;
+  }
+
+  .cart-badge-pop {
+    animation: cart-badge-pop 400ms ease-out;
+  }
+}
+
+@keyframes cart-badge-pop {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.5;
+  }
+  70% {
+    scale: 0.9;
+  }
+  100% {
+    scale: 1;
+  }
+}

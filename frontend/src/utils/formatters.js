@@ -42,3 +42,9 @@ export function formatDateTime(dateString) {
     minute: "2-digit",
   }).format(date);
 }
+
+// Lokasi bahan: "Kelurahan, Kecamatan"
+export const formatLocation = (material) =>
+  [material?.kelurahan || material?.location, material?.kecamatan]
+    .filter(Boolean)
+    .join(", ") || "Lokasi belum tersedia";
