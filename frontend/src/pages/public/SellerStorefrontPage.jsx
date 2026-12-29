@@ -11,6 +11,7 @@
 
                           import { useMaterials } from "../../hooks/useMaterials";
                           import { getSellerById } from "../../services/materialService";
+                          import { formatLocation } from "../../utils/formatters";
 
                           const ITEMS_PER_PAGE = 8;
 
@@ -122,7 +123,6 @@
                             // STATE
                             // ===============================
                             const [page, setPage] = useState(1);
-                            const [toast, setToast] = useState("");
 
                             // Data seller
                             const [seller, setSeller] = useState(null);
@@ -183,18 +183,6 @@
                               document.head.appendChild(link);
                             }, []);
 
-                            // ===============================
-                            // TOAST
-                            // ===============================
-                            useEffect(() => {
-                              if (!toast) return;
-
-                              const timer = setTimeout(() => {
-                                setToast("");
-                              }, 2500);
-
-                              return () => clearTimeout(timer);
-                            }, [toast]);
 
                             // ===============================
                             // AMBIL PRODUK MILIK SELLER
@@ -413,7 +401,7 @@
 
                                               <span className="flex items-center gap-1.5">
                                                 <PinIcon className="h-4 w-4 text-gray-500" />
-                                                {seller.kelurahan}, {seller.kecamatan}
+                                                {formatLocation(seller)}
                                               </span>
 
                                               <span className="hidden h-4 w-px bg-gray-300 sm:block" />
@@ -436,7 +424,7 @@
                                           <button
                                             type="button"
                                             onClick={() =>
-                                              setToast("Fitur Chat Mitra segera hadir.")
+                                              navigate(`/chat?seller=${seller.id}`)
                                             }
                                             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full border-2 border-[#D96B27] bg-white px-5 py-2.5 text-sm font-bold text-[#D96B27] transition hover:bg-[#D96B27] hover:text-white sm:text-base"
                                           >
@@ -612,15 +600,6 @@
                                   </section>
                                 </div>
 
-                                {/* TOAST */}
-                                {toast && (
-                                  <div
-                                    role="status"
-                                    className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#1A5235] px-5 py-2.5 text-sm font-semibold text-white shadow-lg"
-                                  >
-                                    {toast}
-                                  </div>
-                                )}
 
                               </main>
                             );

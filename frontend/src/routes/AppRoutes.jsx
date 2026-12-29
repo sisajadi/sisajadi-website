@@ -11,15 +11,12 @@ import BuyerProfilePage from "../pages/buyer/BuyerProfilePage";
 import CartCheckoutPage from "../pages/buyer/CartCheckoutPage";
 import OrderHistoryPage from "../pages/buyer/OrderHistoryPage";
 import OrderTrackingPage from "../pages/buyer/OrderTrackingPage";
-
-function PlaceholderPage({ title, description }) {
-  return (
-    <div>
-      <h1 className="text-2xl font-bold text-forest">{title}</h1>
-      <p className="mt-2 text-sm text-slate-600">{description}</p>
-    </div>
-  );
-}
+import ChatPage from "../pages/buyer/ChatPage";
+import SellerDashboardPage from "../pages/seller/SellerDashboardPage";
+import SellerMaterialsPage from "../pages/seller/SellerMaterialsPage";
+import MaterialFormPage from "../pages/seller/MaterialFormPage";
+import IncomingOrdersPage from "../pages/seller/IncomingOrdersPage";
+import SellerReportPage from "../pages/seller/SellerReportPage";
 
 function NotFoundRedirect() {
   return <Navigate to="/" replace />;
@@ -40,58 +37,22 @@ export default function AppRoutes() {
         <Route path="/cart" element={<CartCheckoutPage />} />
         <Route path="/orders" element={<OrderHistoryPage />} />
         <Route path="/orders/:id" element={<OrderTrackingPage />} />
-        <Route
-          path="/chat"
-          element={
-            <PlaceholderPage
-              title="Chat"
-              description="Chat & negosiasi akan ditampilkan di sini (FE 4)."
-            />
-          }
-        />
         <Route element={<ProtectedRoute allowedRoles={["buyer"]} />}>
+          <Route path="/chat" element={<ChatPage />} />
           <Route path="/profile" element={<BuyerProfilePage />} />
         </Route>
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={["seller"]} />}>
         <Route element={<SellerLayout />}>
-          <Route
-            path="/seller/dashboard"
-            element={
-              <PlaceholderPage
-                title="Dashboard Mitra"
-                description="Ringkasan penjualan mitra akan ditampilkan di sini (FE 4)."
-              />
-            }
-          />
-          <Route
-            path="/seller/materials"
-            element={
-              <PlaceholderPage
-                title="Kelola Bahan"
-                description="Manajemen stok bahan sisa akan ditampilkan di sini (FE 4)."
-              />
-            }
-          />
-          <Route
-            path="/seller/orders"
-            element={
-              <PlaceholderPage
-                title="Pesanan Masuk"
-                description="Pesanan masuk mitra akan ditampilkan di sini (FE 4)."
-              />
-            }
-          />
-          <Route
-            path="/seller/chat"
-            element={
-              <PlaceholderPage
-                title="Chat Negosiasi"
-                description="Chat negosiasi mitra akan ditampilkan di sini (FE 4)."
-              />
-            }
-          />
+          <Route path="/seller/dashboard" element={<SellerDashboardPage />} />
+          <Route path="/seller/materials" element={<SellerMaterialsPage />} />
+          <Route path="/seller/materials/new" element={<MaterialFormPage />} />
+          <Route path="/seller/materials/:id/edit" element={<MaterialFormPage />} />
+          <Route path="/seller/orders" element={<IncomingOrdersPage />} />
+          <Route path="/seller/chat" element={<ChatPage />} />
+          <Route path="/seller/reports" element={<SellerReportPage />} />
+          <Route path="/seller/profile" element={<BuyerProfilePage />} />
         </Route>
       </Route>
 

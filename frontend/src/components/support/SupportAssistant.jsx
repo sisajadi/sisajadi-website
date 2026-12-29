@@ -157,6 +157,9 @@ export default function SupportAssistant({ open, onOpenChange }) {
   // Di keranjang ada bar "Bayar" di bawah layar, tombol dinaikkan agar tidak menutupinya
   const hasCheckoutBar = pathname === "/cart" && cartItems.length > 0;
 
+  // Di halaman chat, tombol ini akan menutupi kolom kirim pesan
+  if (pathname === "/chat" && !open) return null;
+
   return (
     <>
       {open && (

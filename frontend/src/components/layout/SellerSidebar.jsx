@@ -1,49 +1,65 @@
+import { useState } from "react";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard,
-  Package,
+  BarChart3,
   ClipboardList,
-  MessageCircle,
-  LogOut,
   Home,
+  LogOut,
+  MessageCircle,
+  Package,
+  Plus,
+  Store,
+  User,
+  Undo2,
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
+import { useChat } from "../../context/ChatContext";
+import { getSellerId, getSellerOrders, getStoreName, needsAction } from "../../utils/seller";
+import Button from "../common/Button";
+import Modal from "../common/Modal";
 import logoIcon from "../../assets/logo-icon.png";
-
-const menuItems = [
-  { to: "/seller/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/seller/materials", label: "Kelola Bahan", icon: Package },
-  { to: "/seller/orders", label: "Pesanan Masuk", icon: ClipboardList },
-  { to: "/seller/chat", label: "Chat Negosiasi", icon: MessageCircle },
-];
 
 export default function SellerSidebar({ mobileOpen = false, onClose }) {
   const { user, logout } = useAuth();
+  const { allOrders } = useCart();
+  const { unreadCount } = useChat();
   const navigate = useNavigate();
+  const [confirmLogout, setConfirmLogout] = useState(false);
+
+  const pendingCount = getSellerOrders(allOrders, getSellerId(user)).filter(needsAction).length;
+
+  const menuItems = [
+    { to: "/seller/dashboard", label: "Ringkasan", icon: Home },
+    { to: "/seller/materials", label: "Stok Sisa Bahan", icon: Package, end: true },
+    { to: "/seller/materials/new", label: "Tambah Bahan Baru", icon: Plus },
+    { to: "/seller/orders", label: "Pesanan Masuk", icon: ClipboardList, count: pendingCount },
+    { to: "/seller/chat", label: "Chat Pembeli", icon: MessageCircle, count: unreadCount },
+    { to: "/seller/reports", label: "Laporan Limbah Terselamatkan", icon: BarChart3 },
+    { to: "/seller/profile", label: "Profil Usaha", icon: User },
+  ];
 
   const handleLogout = () => {
+    setConfirmLogout(false);
+    onClose?.();
     logout();
-    if (onClose) onClose();
     navigate("/login");
   };
 
   const linkClass = ({ isActive }) =>
-    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+    `flex items-center gap-3 rounded-xl border-l-4 px-3 py-2.5 text-sm transition-colors ${
       isActive
-        ? "bg-forest text-white"
-        : "text-slate-700 hover:bg-forest/10 hover:text-forest"
+        ? "border-forest bg-emerald-50 font-bold text-forest"
+        : "border-transparent text-slate-700 hover:bg-slate-50"
     }`;
 
   const content = (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center justify-between border-b border-slate-200 px-4 py-4">
-        <Link to="/" className="flex items-center gap-2" onClick={onClose}>
-          <img src={logoIcon} alt="" className="h-9 w-auto" />
-          <div>
-            <p className="text-base font-bold text-forest">SisaJadi</p>
-            <p className="text-[11px] font-medium text-orange">Panel Mitra</p>
-          </div>
+    <div className="flex h-full flex-col overflow-y-auto">
+      <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <Link to="/seller/dashboard" className="flex items-center gap-2" onClick={onClose}>
+          <img src={logoIcon} alt="" className="h-10 w-auto" />
+          <span className="text-xl font-extrabold text-forest">SisaJadi</span>
         </Link>
         {onClose && (
           <button
@@ -57,38 +73,46 @@ export default function SellerSidebar({ mobileOpen = false, onClose }) {
         )}
       </div>
 
-      <div className="border-b border-slate-100 px-4 py-4">
-        <p className="text-xs text-slate-500">Masuk sebagai</p>
-        <p className="truncate text-sm font-semibold text-slate-800">
-          {user?.name || "Mitra Usaha"}
-        </p>
+      <div className="flex flex-col items-center px-4 py-5 text-center">
+        <span className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-forest">
+          <Store size={26} />
+        </span>
+        <p className="mt-2 w-full truncate font-bold text-slate-800">{getStoreName(user)}</p>
+        <span className="mt-1 rounded-md bg-emerald-50 px-3 py-1 text-xs font-semibold text-forest">
+          Mitra Industri
+        </span>
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-4">
-        {menuItems.map(({ to, label, icon: Icon }) => (
-          <NavLink key={to} to={to} className={linkClass} onClick={onClose}>
-            <Icon size={18} />
-            <span>{label}</span>
+      <nav className="flex-1 space-y-1 px-3 pb-4">
+        {menuItems.map(({ to, label, icon: Icon, count, end }) => (
+          <NavLink key={to} to={to} end={end} className={linkClass} onClick={onClose}>
+            <Icon size={20} className="shrink-0" />
+            <span className="flex-1">{label}</span>
+            {count > 0 && (
+              <span className="rounded-full bg-orange px-2 text-xs font-bold leading-5 text-white">
+                {count}
+              </span>
+            )}
           </NavLink>
         ))}
       </nav>
 
-      <div className="space-y-1 border-t border-slate-200 px-3 py-4">
+      <div className="space-y-1 border-t border-slate-200 px-3 py-3">
         <Link
           to="/"
           onClick={onClose}
-          className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-100"
+          className="flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
         >
-          <Home size={18} />
-          <span>Kembali ke Beranda</span>
+          <Undo2 size={18} />
+          Lihat Beranda
         </Link>
         <button
           type="button"
-          onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50"
+          onClick={() => setConfirmLogout(true)}
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-red-600 hover:bg-red-50"
         >
           <LogOut size={18} />
-          <span>Keluar</span>
+          Keluar
         </button>
       </div>
     </div>
@@ -102,16 +126,27 @@ export default function SellerSidebar({ mobileOpen = false, onClose }) {
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 md:hidden">
-          <div
-            className="absolute inset-0 bg-slate-900/40"
-            onClick={onClose}
-            aria-hidden="true"
-          />
+          <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} aria-hidden="true" />
           <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white shadow-xl">
             {content}
           </aside>
         </div>
       )}
+
+      <Modal
+        open={confirmLogout}
+        onClose={() => setConfirmLogout(false)}
+        title="Keluar dari akun?"
+        maxWidth="max-w-sm"
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setConfirmLogout(false)}>Batal</Button>
+            <Button variant="danger" onClick={handleLogout}>Keluar</Button>
+          </>
+        }
+      >
+        Kamu perlu masuk lagi untuk membuka panel mitra.
+      </Modal>
     </>
   );
 }

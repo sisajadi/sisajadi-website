@@ -28,6 +28,7 @@ export const DEMO_ACCOUNTS = [
   },
   {
     id: 102,
+    sellerId: 2, // sama dengan mockSellers id 2
     name: "Konveksi Maju Jaya",
     storeName: "Konveksi Maju Jaya",
     email: "mitra@demo.test",
@@ -40,7 +41,12 @@ export const DEMO_ACCOUNTS = [
 const readDemoUsers = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(DEMO_USERS_KEY));
-    return Array.isArray(saved) ? saved : DEMO_ACCOUNTS;
+    if (!Array.isArray(saved)) return DEMO_ACCOUNTS;
+    // Lengkapi akun demo yang tersimpan sebelum ada field baru
+    return saved.map((user) => ({
+      ...DEMO_ACCOUNTS.find((account) => account.id === user.id),
+      ...user,
+    }));
   } catch {
     return DEMO_ACCOUNTS;
   }
@@ -48,6 +54,21 @@ const readDemoUsers = () => {
 
 const saveDemoUsers = (users) =>
   localStorage.setItem(DEMO_USERS_KEY, JSON.stringify(users));
+
+// Mitra yang mendaftar sendiri di mode demo, agar etalasenya bisa dibuka
+export const getDemoSellers = () =>
+  IS_DEMO_AUTH
+    ? readDemoUsers()
+        .filter((user) => user.role === "seller" && !user.sellerId)
+        .map((user) => ({
+          id: user.id,
+          name: user.storeName || user.name,
+          type: "Mitra Usaha",
+          description: "Mitra SisaJadi yang menjual bahan sisa produksi.",
+          verified: false,
+          location: user.city,
+        }))
+    : [];
 
 const sameEmail = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   getMaterials,
   getCategories,
+  subscribeMaterials,
 } from "../services/materialService";
 
 import { locationOptions } from "../utils/mockData";
@@ -76,8 +77,15 @@ export const useMaterials = () => {
 
     fetchData();
 
+    // Perbarui daftar saat mitra menambah/mengubah stok, tanpa layar "memuat"
+    const unsubscribe = subscribeMaterials(async () => {
+      const data = await getMaterials();
+      if (isMounted) setAllMaterials(data);
+    });
+
     return () => {
       isMounted = false;
+      unsubscribe();
     };
   }, []);
 

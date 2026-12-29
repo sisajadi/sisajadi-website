@@ -348,12 +348,9 @@ const MaterialDetailPage = () => {
             <button
               type="button"
               onClick={() =>
-                navigate("/chat", {
-                  state: {
-                    materialId: material.id,
-                    sellerId: material.sellerId,
-                  },
-                })
+                navigate(
+                  `/chat?seller=${material.sellerId}&material=${material.id}`
+                )
               }
               className="flex h-12 items-center justify-center gap-2 rounded-lg border border-[#E98535] px-3 text-sm font-semibold text-[#D96B27] transition hover:bg-orange-50"
             >
