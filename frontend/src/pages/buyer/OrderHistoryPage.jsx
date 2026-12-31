@@ -13,9 +13,11 @@ import {
 import { useCart } from '../../context/CartContext';
 import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
+import CancelOrderModal from '../../components/orders/CancelOrderModal';
 import { formatDate, formatRupiah, formatUnit } from '../../utils/formatters';
 import {
   ORDER_STATUS_CONFIG,
+  canBuyerCancel,
   getStatusKey,
   getStatusLabel,
   isOrderExpired,
@@ -27,6 +29,7 @@ const STATUS_TABS = [
   { key: 'processing', label: 'Diproses' },
   { key: 'shipped', label: 'Dikirim' },
   { key: 'completed', label: 'Selesai' },
+  { key: 'cancelled', label: 'Dibatalkan' },
 ];
 
 const matchesTab = (order, tab) => {
@@ -43,11 +46,14 @@ export default function OrderHistoryPage() {
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [confirmOrderId, setConfirmOrderId] = useState(null);
+  const [orderToCancel, setOrderToCancel] = useState(null);
 
   // Hitung total limbah terselamatkan dari pesanan yang sudah dibayar / selesai
   const totalSavedWeight = useMemo(() => {
     return orders
-      .filter((ord) => ord.status !== 'pending_payment')
+      .filter(
+        (ord) => ord.status !== 'pending_payment' && ord.status !== 'cancelled',
+      )
       .reduce((sum, ord) => sum + (ord.total_berat_kg || 0), 0);
   }, [orders]);
 
@@ -260,15 +266,27 @@ export default function OrderHistoryPage() {
                           {formatRupiah(order.total_bayar)}
                         </span>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest bg-[#EAF4EE] px-2.5 py-0.5 rounded-full mt-1">
-                        <Leaf className="h-3 w-3" />
-                        {formatUnit(order.total_berat_kg, 'kg')} terselamatkan
-                      </span>
+                      {order.status !== 'cancelled' && (
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-forest bg-[#EAF4EE] px-2.5 py-0.5 rounded-full mt-1">
+                          <Leaf className="h-3 w-3" />
+                          {formatUnit(order.total_berat_kg, 'kg')} terselamatkan
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   {/* Baris Bawah: Tombol Aksi */}
                   <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3">
+                    {canBuyerCancel(order) && (
+                      <button
+                        type="button"
+                        onClick={() => setOrderToCancel(order)}
+                        className="px-4 py-2 rounded-xl border border-red-200 text-red-700 hover:bg-red-50 text-xs sm:text-sm font-bold transition-colors"
+                      >
+                        Batalkan
+                      </button>
+                    )}
+
                     {order.status === 'shipped' && (
                       <button
                         type="button"
@@ -282,7 +300,7 @@ export default function OrderHistoryPage() {
                     <Link
                       to={`/orders/${order.id}`}
                       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white transition-colors ${
-                        isOrderExpired(order)
+                        isOrderExpired(order) || order.status === 'cancelled'
                           ? 'bg-slate-500 hover:bg-slate-600'
                           : order.status === 'pending_payment'
                             ? 'bg-orange hover:bg-[#c25d1f]'
@@ -290,7 +308,7 @@ export default function OrderHistoryPage() {
                       }`}
                     >
                       <span>
-                        {isOrderExpired(order)
+                        {isOrderExpired(order) || order.status === 'cancelled'
                           ? 'Lihat Detail'
                           : order.status === 'pending_payment'
                             ? 'Bayar Sekarang'
@@ -305,6 +323,14 @@ export default function OrderHistoryPage() {
           </div>
         )}
       </div>
+
+      {orderToCancel && (
+        <CancelOrderModal
+          order={orderToCancel}
+          side="buyer"
+          onClose={() => setOrderToCancel(null)}
+        />
+      )}
 
       <Modal
         open={Boolean(confirmOrderId)}

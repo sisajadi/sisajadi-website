@@ -18,10 +18,12 @@ import {
   Store,
   Timer,
   Truck,
+  XCircle,
 } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import Modal from '../../components/common/Modal';
 import Button from '../../components/common/Button';
+import CancelOrderModal from '../../components/orders/CancelOrderModal';
 import {
   formatDateTime,
   formatRupiah,
@@ -30,6 +32,7 @@ import {
 import {
   ORDER_STATUS_CONFIG,
   ORDER_STATUS_FLOW,
+  canBuyerCancel,
   getStatusKey,
   getStatusLabel,
   isOrderExpired,
@@ -76,6 +79,7 @@ export default function OrderTrackingPage() {
     getTimeLeft(order?.batas_bayar),
   );
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+  const [isCancelOpen, setIsCancelOpen] = useState(false);
 
   const status = order?.status;
 
@@ -126,6 +130,9 @@ export default function OrderTrackingPage() {
 
   const isPickup = isPickupOrder(order);
   const isExpired = isOrderExpired(order);
+  const isCancelled = status === 'cancelled';
+  const isPaid =
+    status !== 'pending_payment' && (!isCancelled || order.sudah_dibayar);
   // pending_payment = -1, confirmed = 0, ... completed = 3
   const activeStepIndex = ORDER_STATUS_FLOW.indexOf(status) - 1;
   const statusConfig =
@@ -159,6 +166,13 @@ export default function OrderTrackingPage() {
 
   // Log aktivitas, terbaru di atas
   const trackingLogs = [
+    isCancelled && {
+      time: formatDateTime(order.dibatalkan_pada),
+      title: 'Pesanan Dibatalkan',
+      detail: `Dibatalkan oleh ${
+        order.dibatalkan_oleh === 'seller' ? 'mitra' : 'pembeli'
+      }. Alasan: ${order.alasan_batal || '-'}`,
+    },
     activeStepIndex >= 3 && {
       time: 'Baru saja',
       title: 'Pesanan Selesai',
@@ -181,7 +195,7 @@ export default function OrderTrackingPage() {
       title: 'Mitra Menyiapkan Bahan Sisa',
       detail: 'Mitra sedang menimbang dan mengemas bahan.',
     },
-    activeStepIndex >= 0
+    isPaid
       ? {
           time: formatDateTime(order.created_at),
           title: 'Pembayaran Berhasil Dikonfirmasi',
@@ -192,7 +206,9 @@ export default function OrderTrackingPage() {
       : {
           time: formatDateTime(order.created_at),
           title: 'Menunggu Pembayaran',
-          detail: `Selesaikan pembayaran melalui ${order.metode_pembayaran} sebelum batas waktu berakhir.`,
+          detail: isCancelled
+            ? `Pesanan dibuat dengan metode ${order.metode_pembayaran}.`
+            : `Selesaikan pembayaran melalui ${order.metode_pembayaran} sebelum batas waktu berakhir.`,
         },
   ].filter(Boolean);
 
@@ -218,6 +234,32 @@ export default function OrderTrackingPage() {
           />
         </div>
       </div>
+
+      {isCancelled && (
+        <section className="flex flex-col items-start gap-3 rounded-2xl border border-red-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <XCircle className="mt-0.5 h-6 w-6 flex-shrink-0 text-red-600" />
+            <div>
+              <h1 className="text-lg font-bold text-slate-800">
+                Pesanan Dibatalkan{' '}
+                {order.dibatalkan_oleh === 'seller' && 'oleh Mitra'}
+              </h1>
+              <p className="mt-0.5 text-sm text-slate-500">
+                Alasan: {order.alasan_batal || '-'}
+              </p>
+              {order.sudah_dibayar && (
+                <p className="mt-0.5 text-sm text-slate-500">
+                  Pembayaran {formatRupiah(order.total_bayar)} dikembalikan
+                  penuh.
+                </p>
+              )}
+            </div>
+          </div>
+          <Link to="/">
+            <Button variant="outline">Belanja Lagi</Button>
+          </Link>
+        </section>
+      )}
 
       {/* Instruksi pembayaran + countdown */}
       {isExpired && (
@@ -341,99 +383,116 @@ export default function OrderTrackingPage() {
       )}
 
       {/* Stepper status 4 tahap */}
-      <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
-        <div className="mb-7 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold text-slate-800">
-              Status Pelacakan Pesanan
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Dipesan pada {formatDateTime(order.created_at)}
-            </p>
-          </div>
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${statusConfig.badgeClass}`}
-          >
-            <statusConfig.icon className="h-3.5 w-3.5" />
-            {getStatusLabel(order)}
-          </span>
-        </div>
-
-        <ol className="grid grid-cols-1 gap-6 sm:grid-cols-4 sm:gap-0">
-          {steps.map((step, index) => {
-            const StepIcon = step.icon;
-            const isDone = index <= activeStepIndex;
-            const isCurrent = index === activeStepIndex;
-            const isLast = index === steps.length - 1;
-            return (
-              <li
-                key={step.title}
-                className="relative flex items-start gap-3 sm:flex-col sm:items-center sm:text-center"
-              >
-                {/* Garis penghubung ke tahap berikutnya */}
-                {!isLast && (
-                  <span
-                    aria-hidden="true"
-                    className={`absolute left-5 top-11 -bottom-5 w-0.5 -translate-x-1/2 sm:bottom-auto sm:left-1/2 sm:top-5 sm:h-0.5 sm:w-full sm:translate-x-0 ${
-                      index < activeStepIndex ? 'bg-forest' : 'bg-slate-200'
-                    }`}
-                  />
-                )}
-                <div
-                  className={`relative z-10 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full transition-colors ${
-                    isDone
-                      ? 'bg-forest text-white'
-                      : 'border-2 border-slate-200 bg-white text-slate-400'
-                  } ${isCurrent ? 'ring-4 ring-forest/15' : ''}`}
-                >
-                  <StepIcon className="h-5 w-5" />
-                </div>
-                <div className="sm:mt-3 sm:px-3">
-                  <h3
-                    className={`text-sm font-bold ${
-                      isDone ? 'text-slate-800' : 'text-slate-400'
-                    }`}
-                  >
-                    {step.title}
-                  </h3>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-                    {step.desc}
-                  </p>
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-
-        {status === 'shipped' && (
-          <div className="mt-7 flex flex-col items-start justify-between gap-3 rounded-xl bg-[#EAF4EE] p-4 sm:flex-row sm:items-center">
-            <p className="text-sm font-semibold text-forest">
-              {isPickup
-                ? 'Sudah mengambil bahan di workshop mitra?'
-                : 'Paket sudah sampai di alamatmu?'}
-            </p>
-            <Button onClick={() => setIsConfirmOpen(true)}>
-              <CheckCircle2 className="h-4 w-4" />
-              Konfirmasi Pesanan Diterima
-            </Button>
-          </div>
-        )}
-
-        {/* Hanya muncul saat `npm run dev`, untuk demo tanpa backend */}
-        {import.meta.env.DEV && status !== 'completed' && !isExpired && (
-          <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-dashed border-slate-200 pt-4 text-xs text-slate-500">
-            <FlaskConical className="h-4 w-4" />
-            <span>Mode demo (mock data):</span>
-            <button
-              type="button"
-              onClick={() => advanceOrderStatus(order.id)}
-              className="font-semibold text-forest underline hover:text-[#15442c]"
+      {!isCancelled && (
+        <section className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
+          <div className="mb-7 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h1 className="text-xl font-bold text-slate-800">
+                Status Pelacakan Pesanan
+              </h1>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Dipesan pada {formatDateTime(order.created_at)}
+              </p>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${statusConfig.badgeClass}`}
             >
-              Lanjutkan ke tahap berikutnya
-            </button>
+              <statusConfig.icon className="h-3.5 w-3.5" />
+              {getStatusLabel(order)}
+            </span>
           </div>
-        )}
-      </section>
+
+          <ol className="grid grid-cols-1 gap-6 sm:grid-cols-4 sm:gap-0">
+            {steps.map((step, index) => {
+              const StepIcon = step.icon;
+              const isDone = index <= activeStepIndex;
+              const isCurrent = index === activeStepIndex;
+              const isLast = index === steps.length - 1;
+              return (
+                <li
+                  key={step.title}
+                  className="relative flex items-start gap-3 sm:flex-col sm:items-center sm:text-center"
+                >
+                  {/* Garis penghubung ke tahap berikutnya */}
+                  {!isLast && (
+                    <span
+                      aria-hidden="true"
+                      className={`absolute left-5 top-11 -bottom-5 w-0.5 -translate-x-1/2 sm:bottom-auto sm:left-1/2 sm:top-5 sm:h-0.5 sm:w-full sm:translate-x-0 ${
+                        index < activeStepIndex ? 'bg-forest' : 'bg-slate-200'
+                      }`}
+                    />
+                  )}
+                  <div
+                    className={`relative z-10 flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full transition-colors ${
+                      isDone
+                        ? 'bg-forest text-white'
+                        : 'border-2 border-slate-200 bg-white text-slate-400'
+                    } ${isCurrent ? 'ring-4 ring-forest/15' : ''}`}
+                  >
+                    <StepIcon className="h-5 w-5" />
+                  </div>
+                  <div className="sm:mt-3 sm:px-3">
+                    <h3
+                      className={`text-sm font-bold ${
+                        isDone ? 'text-slate-800' : 'text-slate-400'
+                      }`}
+                    >
+                      {step.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                      {step.desc}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          {status === 'shipped' && (
+            <div className="mt-7 flex flex-col items-start justify-between gap-3 rounded-xl bg-[#EAF4EE] p-4 sm:flex-row sm:items-center">
+              <p className="text-sm font-semibold text-forest">
+                {isPickup
+                  ? 'Sudah mengambil bahan di workshop mitra?'
+                  : 'Paket sudah sampai di alamatmu?'}
+              </p>
+              <Button onClick={() => setIsConfirmOpen(true)}>
+                <CheckCircle2 className="h-4 w-4" />
+                Konfirmasi Pesanan Diterima
+              </Button>
+            </div>
+          )}
+
+          {canBuyerCancel(order) && (
+            <div className="mt-7 flex flex-col items-start justify-between gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
+              <p className="text-sm text-slate-500">
+                Pesanan bisa dibatalkan sebelum mitra menyiapkan bahan.
+              </p>
+              <Button
+                variant="outline"
+                className="!border-red-200 !text-red-700 hover:!bg-red-50"
+                onClick={() => setIsCancelOpen(true)}
+              >
+                Batalkan Pesanan
+              </Button>
+            </div>
+          )}
+
+          {/* Hanya muncul saat `npm run dev`, untuk demo tanpa backend */}
+          {import.meta.env.DEV && status !== 'completed' && !isExpired && (
+            <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-dashed border-slate-200 pt-4 text-xs text-slate-500">
+              <FlaskConical className="h-4 w-4" />
+              <span>Mode demo (mock data):</span>
+              <button
+                type="button"
+                onClick={() => advanceOrderStatus(order.id)}
+                className="font-semibold text-forest underline hover:text-[#15442c]"
+              >
+                Lanjutkan ke tahap berikutnya
+              </button>
+            </div>
+          )}
+        </section>
+      )}
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* Kolom kiri: logistik & log */}
@@ -558,13 +617,15 @@ export default function OrderTrackingPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border border-forest/15 bg-[#EAF4EE] p-3.5">
-            <Leaf className="h-5 w-5 flex-shrink-0 text-forest" />
-            <p className="text-xs font-bold text-forest">
-              Limbah produksi terselamatkan:{' '}
-              {formatUnit(order.total_berat_kg, 'kg')}
-            </p>
-          </div>
+          {!isCancelled && (
+            <div className="flex items-center gap-3 rounded-xl border border-forest/15 bg-[#EAF4EE] p-3.5">
+              <Leaf className="h-5 w-5 flex-shrink-0 text-forest" />
+              <p className="text-xs font-bold text-forest">
+                Limbah produksi terselamatkan:{' '}
+                {formatUnit(order.total_berat_kg, 'kg')}
+              </p>
+            </div>
+          )}
 
           <div className="space-y-2 border-t border-slate-100 pt-3 text-sm">
             <div className="flex justify-between text-slate-600">
@@ -588,6 +649,14 @@ export default function OrderTrackingPage() {
           </div>
         </section>
       </div>
+
+      {isCancelOpen && (
+        <CancelOrderModal
+          order={order}
+          side="buyer"
+          onClose={() => setIsCancelOpen(false)}
+        />
+      )}
 
       <Modal
         open={isConfirmOpen}

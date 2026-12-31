@@ -3,11 +3,13 @@ import { CheckCircle2, ClipboardList, MapPin, PackageCheck, Truck } from "lucide
 import Button from "../../components/common/Button";
 import Input from "../../components/common/Input";
 import Modal from "../../components/common/Modal";
+import CancelOrderModal from "../../components/orders/CancelOrderModal";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 import { formatDateTime, formatRupiah, formatUnit } from "../../utils/formatters";
 import {
   ORDER_STATUS_CONFIG,
+  canSellerCancel,
   getStatusKey,
   getStatusLabel,
   isPickupOrder,
@@ -20,6 +22,7 @@ const TABS = [
   { key: "shipped", label: "Dikirim / Siap Diambil" },
   { key: "completed", label: "Selesai" },
   { key: "pending_payment", label: "Belum Dibayar" },
+  { key: "cancelled", label: "Dibatalkan" },
 ];
 
 export default function IncomingOrdersPage() {
@@ -28,6 +31,7 @@ export default function IncomingOrdersPage() {
   const [tab, setTab] = useState("confirmed");
   const [shipping, setShipping] = useState(null);
   const [resi, setResi] = useState("");
+  const [orderToCancel, setOrderToCancel] = useState(null);
 
   const orders = getSellerOrders(allOrders, getSellerId(user));
   const inTab = (key) => orders.filter((order) => getStatusKey(order) === key);
@@ -63,6 +67,7 @@ export default function IncomingOrdersPage() {
       pending_payment: "Menunggu pembeli membayar",
       shipped: "Menunggu konfirmasi pembeli",
       completed: "Pesanan selesai",
+      cancelled: `Dibatalkan ${order.dibatalkan_oleh === "seller" ? "olehmu" : "pembeli"}: ${order.alasan_batal || "-"}`,
     }[order.status];
     return <p className="text-sm text-slate-500">{note}</p>;
   };
@@ -148,12 +153,25 @@ export default function IncomingOrdersPage() {
                     {formatUnit(order.sellerWeightKg, "kg")}
                     <span className="block text-lg font-extrabold text-forest">{formatRupiah(order.sellerTotal)}</span>
                   </p>
+                  {canSellerCancel(order) && (
+                    <Button
+                      variant="outline"
+                      className="!border-red-200 !text-red-700 hover:!bg-red-50"
+                      onClick={() => setOrderToCancel(order)}
+                    >
+                      {order.status === "confirmed" ? "Tolak" : "Batalkan"}
+                    </Button>
+                  )}
                   {renderAction(order)}
                 </div>
               </div>
             </article>
           );
         })
+      )}
+
+      {orderToCancel && (
+        <CancelOrderModal order={orderToCancel} side="seller" onClose={() => setOrderToCancel(null)} />
       )}
 
       <Modal open={Boolean(shipping)} onClose={() => setShipping(null)} title="Kirim Pesanan" maxWidth="max-w-md">

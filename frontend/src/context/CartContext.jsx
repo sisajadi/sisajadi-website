@@ -6,7 +6,11 @@ import {
   MOCK_ORDERS,
 } from '../utils/mockData';
 import { MOCK_INCOMING_ORDERS } from '../utils/mockSellerData';
-import { getNextStatus } from '../utils/orderStatus';
+import {
+  canBuyerCancel,
+  canSellerCancel,
+  getNextStatus,
+} from '../utils/orderStatus';
 import { usePersistentState } from '../hooks/usePersistentState';
 import { useAuth } from './AuthContext';
 
@@ -225,6 +229,19 @@ export function CartProvider({ children }) {
     });
   };
 
+  // Batalkan pesanan. `by`: 'buyer' | 'seller'
+  const cancelOrder = (orderId, by, reason) => {
+    const order = allOrders.find((ord) => ord.id === orderId);
+    const allowed = by === 'seller' ? canSellerCancel : canBuyerCancel;
+    if (!order || !allowed(order)) return;
+    updateOrderStatus(orderId, 'cancelled', {
+      dibatalkan_oleh: by,
+      alasan_batal: reason,
+      dibatalkan_pada: new Date().toISOString(),
+      sudah_dibayar: order.status !== 'pending_payment',
+    });
+  };
+
   // Konfirmasi pesanan diterima oleh pembeli (ubah status ke 'completed')
   const confirmOrderReceived = (orderId) => {
     updateOrderStatus(orderId, 'completed');
@@ -251,6 +268,7 @@ export function CartProvider({ children }) {
         clearCart,
         createOrder,
         confirmOrderReceived,
+        cancelOrder,
         updateOrderStatus,
         advanceOrderStatus,
       }}

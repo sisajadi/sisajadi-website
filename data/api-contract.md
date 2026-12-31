@@ -212,6 +212,7 @@ Isi seeder: Kain Konveksi, Kertas Percetakan, Akrilik, Kayu, Logam.
 
 ```text
 pending_payment → confirmed → preparing → shipped → completed
+       └──────────────┴────────────┴──→ cancelled
 ```
 
 | Dari | Ke | Siapa | Catatan |
@@ -220,6 +221,8 @@ pending_payment → confirmed → preparing → shipped → completed
 | `confirmed` | `preparing` | Mitra | Tombol "Terima & Siapkan" |
 | `preparing` | `shipped` | Mitra | `no_resi` wajib, kecuali Pick-up |
 | `shipped` | `completed` | Pembeli | Tombol "Pesanan Diterima" |
+| `pending_payment`, `confirmed` | `cancelled` | Pembeli | `alasan_batal` wajib |
+| `confirmed`, `preparing` | `cancelled` | Mitra | `alasan_batal` wajib |
 
 Perubahan lain ditolak dengan 400. Status "Kedaluwarsa" tidak disimpan: frontend menampilkannya sendiri jika `pending_payment` sudah melewati `batas_bayar`.
 
@@ -312,6 +315,23 @@ ID memakai format `ORD-YYYYMMDD-NNN` (3 angka) dan harus unik. Nama, harga, dan 
 { "status": "shipped", "no_resi": "KRG-1234567890" }
 ```
 
+**Pembatalan**
+
+```json
+{ "status": "cancelled", "alasan_batal": "Tidak jadi membeli" }
+```
+
+Server mengembalikan stok, lalu menambahkan field ini ke data pesanan:
+
+| Field | Isi |
+| --- | --- |
+| `dibatalkan_oleh` | `buyer` atau `seller`, ditentukan dari token |
+| `alasan_batal` | Teks alasan |
+| `dibatalkan_pada` | Waktu pembatalan |
+| `sudah_dibayar` | `true` jika pesanan sudah dibayar saat dibatalkan |
+
+Pesanan yang dibatalkan tidak dihitung di pendapatan dan eco-impact.
+
 ## 6. Chat dan negosiasi
 
 Satu percakapan untuk setiap pasangan pembeli dan mitra. ID-nya `<id pembeli>-<id mitra>`, contoh `1-2`.
@@ -394,7 +414,7 @@ Kedua event dipakai dua arah dengan isi yang sama: frontend mengirim, server men
 | `categories` | id, name, slug |
 | `materials` | id, seller_id, category_id, name, condition, condition_label, price, unit, weight_per_unit_kg, minimum_order, stock, description, specifications (JSON), status, created_at, deleted_at |
 | `material_images` | id, material_id, url, sort_order |
-| `orders` | id, buyer_id, status, metode_pembayaran, batas_bayar, kurir, no_resi, penerima, telepon, alamat_lengkap, subtotal, ongkir, total_bayar, total_berat_kg, created_at |
+| `orders` | id, buyer_id, status, metode_pembayaran, batas_bayar, kurir, no_resi, penerima, telepon, alamat_lengkap, subtotal, ongkir, total_bayar, total_berat_kg, dibatalkan_oleh, alasan_batal, dibatalkan_pada, sudah_dibayar, created_at |
 | `order_items` | id, order_id, material_id, seller_id, offer_id (unik, boleh null), nama_bahan, kategori, harga, satuan, qty, berat_per_unit_kg, foto |
 | `messages` | id, buyer_id, seller_id, material_id, sender_role, type, text, image_url, offer_qty, offer_price, offer_status, read_at, created_at |
 

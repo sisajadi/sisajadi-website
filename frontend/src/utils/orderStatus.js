@@ -5,6 +5,7 @@ import {
   Sparkles,
   Timer,
   Truck,
+  XCircle,
 } from 'lucide-react';
 
 // Urutan status pesanan (sesuai kolom `status` di tabel orders)
@@ -27,6 +28,15 @@ export const isOrderExpired = (order) =>
   order?.status === 'pending_payment' &&
   Boolean(order.batas_bayar) &&
   new Date(order.batas_bayar).getTime() <= Date.now();
+
+// Pembeli bisa membatalkan sebelum mitra mulai menyiapkan bahan
+export const canBuyerCancel = (order) =>
+  (order?.status === 'pending_payment' && !isOrderExpired(order)) ||
+  order?.status === 'confirmed';
+
+// Mitra bisa membatalkan selama bahan belum dikirim / siap diambil
+export const canSellerCancel = (order) =>
+  order?.status === 'confirmed' || order?.status === 'preparing';
 
 export const getStatusKey = (order) =>
   isOrderExpired(order) ? 'expired' : order?.status;
@@ -61,6 +71,11 @@ export const ORDER_STATUS_CONFIG = {
     label: 'Kedaluwarsa',
     badgeClass: 'bg-slate-100 text-slate-500 border-slate-200',
     icon: Timer,
+  },
+  cancelled: {
+    label: 'Dibatalkan',
+    badgeClass: 'bg-red-50 text-red-700 border-red-200',
+    icon: XCircle,
   },
   completed: {
     label: 'Selesai',
