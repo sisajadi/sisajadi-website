@@ -4,6 +4,7 @@ const express = require('express');
 const cors = require('cors');
 const { pool } = require('./src/config/db');
 const routes = require('./src/routes');
+const { initSocket } = require('./src/services/socketService');
 const errorHandler = require('./src/middlewares/errorHandler');
 const { sendError } = require('./src/middlewares/responseHandler');
 
@@ -30,6 +31,9 @@ app.use(
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
+const io = initSocket(server, allowedOrigins);
+app.set('io', io);
+
 app.use('/api/v1', routes);
 
 app.use((req, res) => {
@@ -55,4 +59,4 @@ const startServer = async () => {
 
 startServer();
 
-module.exports = { app, server };
+module.exports = { app, server, io };
