@@ -76,6 +76,14 @@ export const ASSISTANT_TOPICS = [
     links: [{ label: "Lihat semua bahan", to: "/#semua-bahan" }],
   },
   {
+    id: "batal",
+    question: "Batalkan pesanan",
+    keywords: ["batal", "membatalkan", "batalkan pesanan", "cancel"],
+    answer:
+      "Pesanan bisa dibatalkan sebelum mitra mulai menyiapkan bahan. Buka halaman Pesanan, lalu tekan Batalkan dan pilih alasannya.",
+    links: [{ label: "Buka halaman Pesanan", to: "/orders" }],
+  },
+  {
     id: "kendala",
     question: "Bahan rusak / tidak sesuai",
     keywords: ["rusak", "cacat", "tidak sesuai", "ga sesuai", "gak sesuai", "salah kirim", "refund", "retur", "komplain", "kembalikan"],
