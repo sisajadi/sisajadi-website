@@ -16,12 +16,12 @@ export const getStockLabel = (material) => {
 // Bahan milik mitra yang sedang masuk
 export function useSellerMaterials() {
   const { user } = useAuth();
-  const { allMaterials, loading } = useMaterials();
+  const { allMaterials, categories, loading } = useMaterials();
   const sellerId = getSellerId(user);
 
   const materials = useMemo(
     () => allMaterials.filter((item) => String(item.sellerId) === String(sellerId)),
     [allMaterials, sellerId]
   );
-  return { materials, loading, sellerId };
+  return { materials, categories, loading, sellerId };
 }

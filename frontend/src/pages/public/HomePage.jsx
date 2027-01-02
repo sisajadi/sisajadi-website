@@ -15,6 +15,9 @@ const HomePage = () => {
   const {
     materials,
     availableMaterials,
+    categories,
+    loading,
+    error,
     locationOptions,
     keyword,
     setKeyword,
@@ -145,6 +148,7 @@ const HomePage = () => {
       {/* KATEGORI */}
       <section className="mb-4">
         <CategoryFilter
+          categories={categories}
           selectedCategory={category}
           onCategoryChange={setCategory}
         />
@@ -173,7 +177,7 @@ const HomePage = () => {
           </div>
 
           <span className="text-sm text-gray-500">
-            {materials.length} bahan ditemukan
+            {loading ? "Memuat bahan..." : `${materials.length} bahan ditemukan`}
           </span>
         </div>
 
@@ -246,11 +250,17 @@ const HomePage = () => {
             <p className="text-4xl">📦</p>
 
             <h3 className="mt-4 font-semibold text-gray-800">
-              Bahan tidak ditemukan
+              {loading
+                ? "Memuat bahan..."
+                : error
+                  ? "Bahan belum bisa dimuat"
+                  : "Bahan tidak ditemukan"}
             </h3>
 
             <p className="mt-2 text-sm text-gray-500">
-              Coba gunakan kata pencarian atau filter yang berbeda.
+              {loading
+                ? "Sebentar ya."
+                : error || "Coba gunakan kata pencarian atau filter yang berbeda."}
             </p>
 
             <button

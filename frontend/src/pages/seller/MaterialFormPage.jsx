@@ -7,9 +7,10 @@ import Loader from "../../components/common/Loader";
 import Modal from "../../components/common/Modal";
 import { useAuth } from "../../context/AuthContext";
 import { useSellerMaterials } from "../../hooks/useSellerMaterials";
+import { IS_DEMO_AUTH } from "../../services/authService";
 import { createMaterial, updateMaterial } from "../../services/materialService";
 import { fileToJpeg, toJpeg } from "../../utils/image";
-import { mockCategories, mockSellers } from "../../utils/mockData";
+import { mockSellers } from "../../utils/mockData";
 import { getStoreName } from "../../utils/seller";
 
 const MAX_PHOTOS = 5;
@@ -54,7 +55,7 @@ function CameraModal({ stream, onClose, onCapture }) {
   );
 }
 
-function MaterialForm({ material, sellerId }) {
+function MaterialForm({ material, categories, sellerId }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
@@ -119,7 +120,11 @@ function MaterialForm({ material, sellerId }) {
   const isKg = form.unit === "kg";
   const stock = Number(form.stock) || 0;
   const weightPerUnitKg = isKg ? 1 : Number(form.weightPerUnitKg) || 0;
-  const shop = mockSellers.find((item) => item.id === sellerId);
+  const shop = IS_DEMO_AUTH
+    ? mockSellers.find((item) => item.id === sellerId)
+    : material;
+  // Backend belum bisa menghapus foto yang sudah tersimpan
+  const savedImages = (!IS_DEMO_AUTH && material?.images) || [];
 
   const values = {
     ...form,
@@ -132,6 +137,7 @@ function MaterialForm({ material, sellerId }) {
     wasteSaved: Math.round(stock * weightPerUnitKg * 100) / 100,
     image: images[0] ?? null,
     images,
+    newImages: images.filter((image) => !savedImages.includes(image)),
     sellerId,
     sellerName: getStoreName(user),
     location: shop?.kelurahan ?? user?.city ?? "",
@@ -149,7 +155,10 @@ function MaterialForm({ material, sellerId }) {
       if (material) {
         // Stok yang diisi ulang otomatis aktif lagi
         const restocked = Number(material.stock) <= 0;
-        await updateMaterial(material.id, { ...values, ...(restocked && { status: "available" }) });
+        await updateMaterial(material.id, {
+          ...values,
+          status: restocked ? "available" : material.status,
+        });
       } else {
         await createMaterial({ ...values, status: "available" });
       }
@@ -177,14 +186,14 @@ function MaterialForm({ material, sellerId }) {
               {images.map((image, index) => (
                 <div key={index} className="relative aspect-square overflow-hidden rounded-xl border border-slate-200">
                   <img src={image} alt={`Foto ${index + 1}`} className="h-full w-full object-cover" />
-                  <button
+                  {!savedImages.includes(image) && <button
                     type="button"
                     onClick={() => setImages((prev) => prev.filter((_, i) => i !== index))}
                     aria-label={`Hapus foto ${index + 1}`}
                     className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-red-600 shadow"
                   >
                     <X size={14} />
-                  </button>
+                  </button>}
                 </div>
               ))}
             </div>
@@ -224,7 +233,7 @@ function MaterialForm({ material, sellerId }) {
             <Field label="Kategori">
               <select {...bind("category")} required>
                 <option value="">Pilih kategori</option>
-                {mockCategories.map((item) => <option key={item.id}>{item.name}</option>)}
+                {categories.map((item) => <option key={item.id}>{item.name}</option>)}
               </select>
             </Field>
             <Field label="Kondisi Bahan">
@@ -245,7 +254,7 @@ function MaterialForm({ material, sellerId }) {
               </select>
             </Field>
             <Field label={`Stok (${form.unit})`}>
-              <input {...bind("stock")} required type="number" min="0" step={isKg ? "any" : "1"} placeholder="Contoh: 20" />
+              <input {...bind("stock")} required type="number" min="0" step={isKg && IS_DEMO_AUTH ? "any" : "1"} placeholder="Contoh: 20" />
             </Field>
             <Field label={`Minimal Order (${form.unit})`}>
               <input {...bind("minimumOrder")} required type="number" min="1" step="1" />
@@ -295,13 +304,13 @@ function MaterialForm({ material, sellerId }) {
 
 export default function MaterialFormPage() {
   const { id } = useParams();
-  const { materials, loading, sellerId } = useSellerMaterials();
+  const { materials, categories, loading, sellerId } = useSellerMaterials();
 
-  if (!id) return <MaterialForm key="new" sellerId={sellerId} />;
+  if (!id) return <MaterialForm key="new" categories={categories} sellerId={sellerId} />;
   if (loading) return <Loader text="Memuat bahan..." />;
 
   const material = materials.find((item) => String(item.id) === id);
   // Mitra hanya bisa mengubah bahan miliknya
   if (!material) return <Navigate to="/seller/materials" replace />;
-  return <MaterialForm key={id} material={material} sellerId={sellerId} />;
+  return <MaterialForm key={id} material={material} categories={categories} sellerId={sellerId} />;
 }
