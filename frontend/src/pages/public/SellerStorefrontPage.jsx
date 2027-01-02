@@ -113,6 +113,7 @@
                             // ===============================
                             const {
                               allMaterials = [],
+                              categories = [],
                               category,
                               setCategory,
                               loading: materialsLoading,
@@ -482,6 +483,7 @@
                                     {/* FILTER KATEGORI */}
                                     <div className="mt-4">
                                       <CategoryFilter
+                                        categories={categories}
                                         selectedCategory={category}
                                         onCategoryChange={handleCategoryChange}
                                       />

@@ -1,17 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useMaterials } from "../../hooks/useMaterials";
+import Loader from "../../components/common/Loader";
 import { useCart } from "../../context/CartContext";
 import { formatLocation } from "../../utils/formatters";
-
-const CATEGORIES = [
-  "Semua",
-  "Kain Konveksi",
-  "Kertas Percetakan",
-  "Akrilik",
-  "Kayu",
-  "Logam",
-];
 
 const Icon = ({ children, className = "h-5 w-5" }) => (
   <svg
@@ -33,7 +25,7 @@ const MaterialDetailPage = () => {
   const routerLocation = useLocation();
   const navigate = useNavigate();
 
-  const { allMaterials, setCategory } = useMaterials();
+  const { allMaterials, categories, loading, setCategory } = useMaterials();
   const { cartItems, addToCart } = useCart();
 
   const material =
@@ -117,6 +109,8 @@ const MaterialDetailPage = () => {
     setCartMessage(`${addedQty} ${unit} ditambahkan ke keranjang.`);
   };
 
+  if (!material && loading) return <Loader text="Memuat bahan..." />;
+
   if (!material) {
     return (
       <main className="flex min-h-[70vh] items-center justify-center bg-[#FAFAF8] px-4">
@@ -144,7 +138,7 @@ const MaterialDetailPage = () => {
     <div className="min-h-screen pb-12">
       {/* KATEGORI */}
       <nav className="flex flex-wrap justify-center gap-3 border-b border-gray-200 py-4">
-        {CATEGORIES.map((item) => (
+        {["Semua", ...categories.map((item) => item.name)].map((item) => (
           <button
             key={item}
             type="button"
