@@ -31,6 +31,11 @@ api.interceptors.response.use(
       localStorage.removeItem("user");
       localStorage.removeItem("role");
     }
+    // Tidak ada respons sama sekali: backend mati, alamat salah, atau CORS
+    if (!error?.response) {
+      error.message =
+        "Server belum bisa dihubungi. Coba lagi beberapa saat lagi.";
+    }
     return Promise.reject(error);
   }
 );
