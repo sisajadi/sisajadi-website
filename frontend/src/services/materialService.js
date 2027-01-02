@@ -3,8 +3,8 @@
 | MATERIAL SERVICE
 |--------------------------------------------------------------------------
 | Mengatur pengambilan data material, seller, dan kategori.
-| Sumber data sementara menggunakan mockData.js.
-| Nantinya dapat diganti dengan REST API.
+| Mode demo (VITE_API_BASE_URL kosong): mockData.js + perubahan di browser.
+| Selain itu: REST API lewat materialApi.js.
 */
 
 import {
@@ -12,11 +12,18 @@ import {
   mockSellers,
   mockCategories,
 } from "../utils/mockData";
-import { getDemoSellers } from "./authService";
+import { IS_DEMO_AUTH, getDemoSellers } from "./authService";
+import {
+  fetchCategories,
+  fetchMaterials,
+  fetchSeller,
+  postMaterial,
+  putMaterial,
+  removeMaterial,
+} from "./materialApi";
 
 // Perubahan stok oleh mitra (tambah/ubah/hapus) disimpan di browser,
-// lalu digabungkan dengan mockMaterials. Diganti POST/PUT/DELETE
-// /api/v1/materials setelah backend siap.
+// lalu digabungkan dengan mockMaterials (khusus mode demo).
 const CHANGES_KEY = "demo_materials";
 const CHANGE_EVENT = "materials-changed";
 
@@ -36,6 +43,13 @@ const writeChanges = (changes) => {
     throw new Error("Penyimpanan browser penuh. Kurangi jumlah foto.");
   }
   window.dispatchEvent(new Event(CHANGE_EVENT));
+};
+
+// Jalankan perubahan di server, lalu beri tahu halaman yang menampilkan bahan
+const saveToApi = async (action) => {
+  const result = await action();
+  window.dispatchEvent(new Event(CHANGE_EVENT));
+  return result;
 };
 
 const allMaterials = () => {
@@ -61,6 +75,8 @@ export const subscribeMaterials = (callback) => {
 };
 
 export const createMaterial = async (values) => {
+  if (!IS_DEMO_AUTH) return saveToApi(() => postMaterial(values));
+
   const changes = readChanges();
   const material = {
     ...values,
@@ -72,6 +88,8 @@ export const createMaterial = async (values) => {
 };
 
 export const updateMaterial = async (id, values) => {
+  if (!IS_DEMO_AUTH) return saveToApi(() => putMaterial(id, values));
+
   const changes = readChanges();
   writeChanges({
     ...changes,
@@ -83,6 +101,8 @@ export const updateMaterial = async (id, values) => {
 };
 
 export const deleteMaterial = async (id) => {
+  if (!IS_DEMO_AUTH) return saveToApi(() => removeMaterial(id));
+
   const { created, updated, deleted } = readChanges();
   const { [id]: _removed, ...restUpdated } = updated;
   writeChanges({
@@ -97,19 +117,19 @@ export const deleteMaterial = async (id) => {
 // ========================================
 
 export const getMaterials = async () => {
-  return allMaterials();
+  return IS_DEMO_AUTH ? allMaterials() : fetchMaterials();
 };
 
 export const getMaterialById = async (id) => {
   return (
-    allMaterials().find(
+    (await getMaterials()).find(
       (material) => String(material.id) === String(id)
     ) || null
   );
 };
 
 export const getMaterialsBySellerId = async (sellerId) => {
-  return allMaterials().filter(
+  return (await getMaterials()).filter(
     (material) =>
       String(material.sellerId) === String(sellerId)
   );
@@ -124,6 +144,8 @@ export const getSellers = async () => {
 };
 
 export const getSellerById = async (id) => {
+  if (!IS_DEMO_AUTH) return fetchSeller(id);
+
   return (
     [...mockSellers, ...getDemoSellers()].find(
       (seller) => String(seller.id) === String(id)
@@ -136,5 +158,7 @@ export const getSellerById = async (id) => {
 // ========================================
 
 export const getCategories = async () => {
+  if (!IS_DEMO_AUTH) return fetchCategories();
+
   return Array.isArray(mockCategories) ? mockCategories : [];
 };

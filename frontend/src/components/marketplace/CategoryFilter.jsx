@@ -1,21 +1,23 @@
 import React from "react";
 
-const categories = [
-  { name: "Semua", icon: "🏪" },
-  { name: "Kain Konveksi", icon: "🧵" },
-  { name: "Kertas Percetakan", icon: "📄" },
-  { name: "Akrilik", icon: "🪟" },
-  { name: "Kayu", icon: "🪵" },
-  { name: "Logam", icon: "🔩" },
-];
+const ICONS = {
+  Semua: "🏪",
+  "Kain Konveksi": "🧵",
+  "Kertas Percetakan": "📄",
+  Akrilik: "🪟",
+  Kayu: "🪵",
+  Logam: "🔩",
+  "Plastik & Kemasan": "♻️",
+};
 
 const CategoryFilter = ({
+  categories = [],
   selectedCategory = "Semua",
   onCategoryChange = () => {},
 }) => {
   return (
     <div className="flex gap-3 overflow-x-auto py-2">
-      {categories.map((category) => (
+      {[{ name: "Semua" }, ...categories].map((category) => (
         <button
           key={category.name}
           type="button"
@@ -27,7 +29,7 @@ const CategoryFilter = ({
           }`}
           aria-pressed={selectedCategory === category.name}
         >
-          <span>{category.icon}</span>
+          <span>{ICONS[category.name] || "📦"}</span>
           <span>{category.name}</span>
         </button>
       ))}

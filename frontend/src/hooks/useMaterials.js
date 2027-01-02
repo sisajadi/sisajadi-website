@@ -6,7 +6,8 @@ import {
   subscribeMaterials,
 } from "../services/materialService";
 
-import { locationOptions } from "../utils/mockData";
+import { IS_DEMO_AUTH } from "../services/authService";
+import { locationOptions as demoLocations } from "../utils/mockData";
 
 // ========================================
 // CUSTOM HOOK: USE MATERIALS
@@ -79,8 +80,8 @@ export const useMaterials = () => {
 
     // Perbarui daftar saat mitra menambah/mengubah stok, tanpa layar "memuat"
     const unsubscribe = subscribeMaterials(async () => {
-      const data = await getMaterials();
-      if (isMounted) setAllMaterials(data);
+      const data = await getMaterials().catch(() => null);
+      if (isMounted && data) setAllMaterials(data);
     });
 
     return () => {
@@ -112,6 +113,20 @@ export const useMaterials = () => {
       return hasStock && validStatus;
     });
   }, [allMaterials]);
+
+  // Pilihan lokasi mengikuti bahan yang ada di database
+  const locationOptions = useMemo(
+    () =>
+      IS_DEMO_AUTH
+        ? demoLocations
+        : [
+            "Semua",
+            ...new Set(
+              allMaterials.map((item) => item.kecamatan).filter(Boolean)
+            ),
+          ],
+    [allMaterials]
+  );
 
   // ========================================
   // FILTER MATERIAL
